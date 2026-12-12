@@ -74,10 +74,21 @@ test('landing renders the portrait sequence, compares image pixels, and opens th
 })
 
 test('preset navigation and live edits change rendered pixels and reset cleanly', async ({ page, isMobile }) => {
+  // Hold the Canvas readback backend and parallax steady for the exact hash comparison.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (this: HTMLCanvasElement, kind: string, options?: object) {
+        return Reflect.apply(getContext, this, [kind, kind === '2d' ? { ...options, willReadFrequently: true } : options])
+      },
+    })
+  })
   await page.goto('/presets')
   await page.getByRole('link', { name: /Double helix/ }).click()
   await expect(page).toHaveURL('/studio?preset=helix')
   const image = page.getByRole('img', { name: 'Double helix particle preview' })
+  await page.evaluate(async () => { await document.fonts.ready })
   await expect.poll(async () => (await canvasSignature(image)).variation).toBeGreaterThan(100)
   const original = await canvasSignature(image)
   if (isMobile) await page.getByRole('button', { name: 'Adjustments' }).click()

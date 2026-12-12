@@ -24,3 +24,9 @@ Mobile Studio uses a compact toolbar, a fitted artwork stage, independent half o
 ## Phase 03 source controls
 
 Images, Text, Shapes, Logos and Procedural sources have a labelled selector inside Sources. Text and Shapes use the same compact adjustment groups and visual preset tiles as image studies. Source settings precede particle settings in the inspector. Advanced placement and treatment controls sit in collapsible groups. The editing textarea uses native direction, while the wider Studio interface retains its existing direction.
+
+## Phase 04 spatial workspace
+
+The 3D workspace uses the Studio toolbar, independent source and adjustment columns, and the existing mobile dock and sheets. The viewport controls sit on a single strip. The Sources panel groups procedural geometry, locally imported models and 2.5D relief. The inspector orders Geometry, Particles, Appearance, Colors, Camera and Quality, with geometry controls scoped to the current source.
+
+The viewport has its own background color independent of the interface theme. Light and dark themes share the same viewing conditions for a given study. The canvas status indicates WebGL 2 or Canvas fallback, and the inspector reports source and render statistics. Compare uses equal panes and one camera. The checkerboard identifies alpha preview. Local thumbnails use the actual particle renderer.

@@ -13,3 +13,7 @@ Keep the mobile canvas and editing sheets inside the safe-area viewport. Keep im
 ## Phase 03 sources
 
 Keep generated source descriptions serializable and keep worker conversion local. Preserve whole-line Arabic shaping and the SVG allowlist. Test editable presets, matched comparison bounds and both browser projects before merging. Phase 04 requires separate approval.
+
+## Phase 04 spatial workspace
+
+Keep the 3D renderer and sampling worker behind the spatial entry point. Validate model bytes before invoking the Three.js loaders and retain a deny-by-default URL policy. Model limits and the Canvas fallback must be enforced for manual quality profiles as well as Auto. Test rendered pixels, both browser projects, context recovery, and the unchanged 2D path before merging. Phase 05 requires separate approval.

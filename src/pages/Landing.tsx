@@ -158,6 +158,23 @@ export default function Landing() {
             ))}
         </div>
       </section>
+      <section className="site-width landing-section" id="spatial-studies">
+        <header className="section-heading">
+          <div><h2>Particles in space.</h2><p>Orbit a sculpture, work from a model, or give lettering depth.</p></div>
+          <a className="button secondary" href="/studio?space=3d">Open 3D Studio <ArrowUpRight size={16}/></a>
+        </header>
+        <div className="studies">
+          {[
+            ['sculpture','Abstract Sculpture','Procedural 3D','preset3d=sculpture'],
+            ['knot','Mathematical Knot','Torus knot','preset3d=knot'],
+            ['type','Extruded Typography','2.5D relief','preset3d=type'],
+            ['arch','Gallery arch','Imported GLB','sample3d=arch'],
+          ].map(([id,name,caption,query]) => <a className="study" key={id} href={'/studio?space=3d&'+query}>
+            <img src={'/studies/3d/'+id+'.webp'} loading="lazy" alt="" />
+            <span><b>{name}</b><small>{caption}</small><ArrowUpRight size={15}/></span>
+          </a>)}
+        </div>
+      </section>
       <section className="site-width landing-section workflow">
         <h2>From image to artwork.</h2>
         <ol>

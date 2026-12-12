@@ -138,3 +138,62 @@ The seven additional font families are local static files loaded on selection. T
 ESLint, strict TypeScript, 16 unit tests and the production build passed. Playwright passed 30 tests across desktop Chromium and Linux WebKit with iPhone 13 emulation. Exhaustive iteration of all 28 catalog sources and 16 preset routes ran in Chromium, with representative shape, text and logo coverage in WebKit. The native multi-touch injection test uses Chromium CDP. Those two cases are intentionally skipped by the WebKit project. The accepted Phase 02.5 viewport matrix and image workflows passed.
 
 See [desktop and mobile browser captures](docs/qa/phase-03/README.md) for English, French and Arabic composition, logos, shape controls, preset rendering and both themes.
+
+# Phase 04 spatial particle workspace
+
+The feature branch `feat/phase-04-3d-particle-engine` starts from Phase 03 production commit `1d5e0b5`. Studio adds 24 procedural sources, five validated static model formats, nine sampling choices, six point marks, eight color modes, 21 editable presets, four original CC0 samples, and a 2.5D handoff for 2D source data. The landing showcase uses local, pre-rendered thumbnails. The application loads Three.js and its processing worker after the user opens the 3D workspace.
+
+## Supported source and render limits
+
+Volume sampling verifies one closed, consistently wound convex mesh under a bounded topology check. Open, concave or over-budget meshes fall back to area-weighted surface sampling. Embedded textures, material libraries, unsupported glTF features and external dependencies are outside the importer’s static subset. Original model colors preserve supported vertex and material RGB values. The Canvas fallback approximates point shapes and depth fade, samples a subset of the points and draws source meshes as wireframes. It shares settings with WebGL and keeps them during recovery.
+
+The original image, text, shape and logo tools remain available in the 2D workspace. Phase 04 adds relief and extrusion from flat pixels. Editing history is local to the current 3D session. Replacing the imported asset starts a new model history. Physical iPhone Safari, GPU memory pressure guidance and VoiceOver verification require device testing.
+
+## Bundle and 2D investigation
+
+Phase 03 added an optional mark buffer and logo-specific branches to the image loop. Photo processing does not allocate the mark buffer. Phase 04 preserves the existing 2D conversion and preview logic, and browser request checks verify that plain 2D Studio opens without loading the spatial renderer or worker.
+
+The pre-change comparison between Phase 02.5 and Phase 03 measured 70.7 and 61.8 ms in Chromium and 40 and 34 ms in WebKit. These figures differ from the earlier Phase 03 report. The matched follow-up interleaved the accepted Phase 03 code and the current build over nine warmed repetitions of the same 512 × 512 photograph. The medians were 53.8 → 54.2 ms in Chromium and 21 → 31 ms in WebKit. This timer excludes browser decode, worker startup, and viewport paint. The unchanged source and variability between bundles limit attribution of the earlier slowdown.
+
+| Compressed JavaScript | Phase 03 | Phase 04 |
+| --- | ---: | ---: |
+| App entry | 77.71 kB | 78.25 kB |
+| Lazy 2D Studio | 7.40 kB | 7.92 kB |
+| 2D image worker | 2.58 kB | 2.60 kB |
+| Lazy 3D Studio with renderer | — | 143.25 kB |
+| Lazy 3D sampler worker | — | 67.81 kB |
+
+Model-specific loaders are fetched on demand after format validation. Vite warns that the isolated WebGL chunk is larger than 500 kB uncompressed.
+
+## Rendering benchmark
+
+The benchmark uses a torus knot, perspective camera, grid enabled, three runs per count and browser, and browser-generated orbit input. Generation times exclude the 90 ms edit debounce, worker startup and transfer. Frame CPU time measures preparation and submission on the main thread. Interaction FPS measures requestAnimationFrame intervals and includes renderer contention. JavaScript heap readings are approximate and exclude GPU and worker memory.
+
+Linux x86-64 cloud host, five logical CPUs, AMD EPYC 9V74. Chromium 145.0.7632.6 uses ANGLE SwiftShader software WebGL at 1440 × 1000 and DPR 1.0. The following are software renderer results, with Ultra selected to measure the largest budgets.
+
+| Particles | Median generation | Median orbit FPS | Median frame CPU |
+| ---: | ---: | ---: | ---: |
+| 10,000 | 12.2 ms | 60 | 0.3 ms |
+| 25,000 | 17.1 ms | 60 | 0.2 ms |
+| 50,000 | 32.0 ms | 43 | 0.1 ms |
+| 100,000 | 34.2 ms | 26 | 0.2 ms |
+| 250,000 | 89.8 ms | 14 | 0.2 ms |
+| 500,000 | 182.5 ms | 8 | 0.2 ms |
+
+The bundled GLB imported in 18.7 ms median. The single view recorded two draw calls with grid enabled. Four round trips between 2D and 3D retained two actively rendered geometries and zero textures. Reported main-page heap was approximately 16 MiB across these samples. Auto uses a lower cap when sustained measured interaction rates fall below 26 FPS.
+
+See the [Phase 04 browser capture index](docs/qa/phase-04/README.md) for the actual artwork, model comparison, mobile layout, themes and fallback.
+
+Linux Playwright WebKit 26.0 used a 390 × 664 iPhone 13 profile and rendered at DPR 1.35. The emulated browser reported “Apple GPU.” These timings have no hardware iPhone provenance. WebKit did not expose a page heap counter.
+
+| Particles | Median generation | Median orbit FPS | Median frame CPU |
+| ---: | ---: | ---: | ---: |
+| 10,000 | 23–62 ms | 43–61 | 1 ms |
+| 25,000 | 33–35 ms | 52–62 | 2–3 ms |
+| 50,000 | 51–57 ms | 41–46 | 4 ms |
+
+WebKit values show the range between two three-run medians. GLB import medians were 34 and 74 ms. The measured single view had two draw calls, two geometries and zero textures. The second run reported two geometries and zero textures after each of four source round trips.
+
+## Verification
+
+ESLint, strict TypeScript, 27 unit tests and the production build passed. Playwright passed 42 tests across desktop Chromium and iPhone 13 emulation in Linux WebKit. Two existing tests run in Chromium only for exhaustive 2D catalog coverage and CDP touch injection. The spatial tests read rendered pixel data, test Canvas fallback and WebGL context recovery, check local GLB and PLY loading, verify external glTF requests are blocked, and exercise touch gestures, viewport controls, and 2D handoff.

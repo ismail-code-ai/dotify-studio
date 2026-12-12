@@ -1,4 +1,4 @@
-/* global document, Image, performance, earlier, latest, console */
+/* global document, Image, performance, earlier, latest, console, process */
 import { execFileSync } from 'node:child_process'
 import { URL } from 'node:url'
 import { readFile } from 'node:fs/promises'
@@ -6,7 +6,7 @@ import { build } from 'esbuild'
 import { chromium, devices, webkit } from 'playwright'
 import { resolve } from 'node:path'
 
-const older = execFileSync('git', ['show', 'bdf9f0b:src/engines/image.ts'], { encoding: 'utf8' })
+const older = execFileSync('git', ['show', (process.env.DOTIFY_IMAGE_BASELINE ?? 'bdf9f0b') + ':src/engines/image.ts'], { encoding: 'utf8' })
 const bundles = await Promise.all([
   build({
     stdin: { contents: older, resolveDir: resolve('src/engines'), loader: 'ts' },
