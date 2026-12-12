@@ -1,3 +1,4 @@
+import { jobs, wake } from './scheduler'
 import { useEffect, useRef } from 'react'
 import { surface, field } from './surfaces'
 type Config = {
@@ -16,18 +17,6 @@ type Config = {
   progress?: number
   evolve?: boolean
 }
-const jobs = new Set<(now: number) => void>()
-let raf = 0
-function animate(now: number) {
-  raf = 0
-  if (document.hidden) return
-  jobs.forEach((job) => job(now))
-  if (jobs.size) raf = requestAnimationFrame(animate)
-}
-function wake() {
-  if (!raf && jobs.size) raf = requestAnimationFrame(animate)
-}
-document.addEventListener('visibilitychange', wake)
 export function Study(props: Config) {
   const el = useRef<HTMLCanvasElement>(null)
   const config = useRef(props)

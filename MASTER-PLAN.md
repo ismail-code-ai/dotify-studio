@@ -42,3 +42,7 @@ Export is available from the planar, spatial and Motion headers. The release cov
 The review branch builds on Phase 06 merge 2c9deec. It includes the interactive exhibition, procedural surfaces and backgrounds, Studio panels, two Motion levels, local Projects, Gallery, documentation, language switching and the revised export presentation. Phase 06 export formats and decoder checks remain in scope for regression testing.
 
 **Approval pending.** The previous mobile Motion layout was rejected. Review the new full-width preview, playback controls, expandable timeline and editing sheets in both orientations. See [the visual review](docs/qa/phase-07/README.md). The automatic preview is the review target. Keep production on accepted main until the owner explicitly approves the design and required checks pass. Phase 08 has not started.
+
+### Phase 07.1 · Cinematic scroll review
+
+Corrective homepage milestone within Phase 07 and PR #6. Replace autoplay with reversible scroll, verify shader output and provide browser evidence. Owner approval is required before merge. Phase 08 remains separate.

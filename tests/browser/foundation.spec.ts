@@ -61,6 +61,7 @@ test('landing renders the portrait sequence, compares image pixels, and opens th
   await expect.poll(async () => (await canvasSignature(converted)).variation).toBeGreaterThan(100)
   await page.getByRole('button', {name:'Compare',exact:true}).click()
   await expect(page.getByRole('img', {name:'Original image'})).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.getByRole('link', { name: /Start Creating/ }).click()
   await expect(page.getByRole('heading', { name: 'Workspace' })).toBeAttached()
   const artwork = page.getByRole('img', { name: 'Orbital bloom particle preview' })
@@ -155,7 +156,7 @@ test('capture landing and editor for visual review', async ({ page }, testInfo) 
     ['/studio', 'Orbital bloom particle preview', 'studio'],
   ] as const) {
     await page.goto(route)
-    if (route === '/') await expect(page.locator('.hero-artwork img').first()).toBeVisible()
+    if (route === '/') await expect(page.locator('.film-pin canvas:visible, .film-static:visible').first()).toBeVisible()
     else await expect.poll(async () => (await canvasSignature(page.getByRole('img', { name: label }))).variation).toBeGreaterThan(100)
     await page.screenshot({ path: join(directory, testInfo.project.name + '-' + name + '.png'), fullPage: name === 'landing', scale: 'css' })
   }

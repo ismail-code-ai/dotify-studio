@@ -33,3 +33,7 @@ Keep the gallery and learning routes usable without signing in. Use local fonts,
 Use the same project history and evaluator when switching Motion levels. On narrow and short screens, preserve a full-width canvas and safe-area bottom controls. Check paused effect switching after resizing the sheet in WebKit. Run the regression suite and Phase 06 decoder checks. Record screenshots, recordings and matched measurements in docs/qa/phase-07.
 
 The Phase 07 branch may be pushed for automatic preview. Require explicit owner approval of the visual experience before merging. Physical iPhone Safari validation is separate from emulation. Phase 08 needs a separate request.
+
+### Phase 07.1 review
+
+Keep the homepage scroll position authoritative. Test reversal against both rendered pixels and browser screenshots, including a stop in WebKit. Store evidence in docs/qa/phase-07-1. Keep PR #6 open pending explicit visual approval.

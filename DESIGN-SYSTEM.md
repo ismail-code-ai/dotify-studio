@@ -60,3 +60,7 @@ Use multiples of 4 px for spacing, 160 ms control transitions and 520 ms entranc
 In Studio the primary visual is the artwork. Group edit controls under disclosure headings and expose numeric alternatives. Reserve independent scrolling for panels, the timeline and the isolated scroll demonstration. Motion uses a full-width canvas below 1001 px or on short screens. The bottom toolbar selects a closed, medium or expanded sheet. Treat 44 px as the touch target goal. Compact controls and landscape layouts require physical review. Use logical spacing for RTL, retaining LTR for code and timeline coordinates.
 
 See [design direction](DESIGN.md) and [real screenshots](docs/qa/phase-07/README.md).
+
+### Phase 07.1 · Scroll direction
+
+Keep the origin, burst, photographic surface, lettering, depth, motion and product reveal on one reversible scroll axis. Use a left or RTL-mirrored text column on wide screens. Stack copy above the sculpture on portrait phones and tablets. Keep a direct path to the lab. The 24 individual sculpture controls belong in the gallery and interactive study browser.

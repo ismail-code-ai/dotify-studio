@@ -1,4 +1,15 @@
-const phrases = `. Video uses offline WebCodecs only.|. La vidéo utilise uniquement WebCodecs hors ligne.|. يستخدم الفيديو WebCodecs محليًا فقط.
+const phrases = `Image to particles|De l’image aux particules|من الصورة إلى الجسيمات
+Light becomes form.|La lumière prend forme.|يتشكّل الضوء.
+Sample the highlights and shadows of a photograph.|Échantillonnez les ombres et les hautes lumières d’une photo.|استخرج نقاط الضوء والظل من صورة.
+Text, logos and shapes|Texte, logos et formes|نصوص وشعارات وأشكال
+Write with dots.|Écrivez en points.|اكتب بالنقاط.
+Turn a wordmark or a symbol into individual particles.|Transformez un logo ou un symbole en particules distinctes.|حوّل شعارًا أو رمزًا إلى جسيمات منفردة.
+Three dimensions|Trois dimensions|ثلاثة أبعاد
+Give it depth.|Donnez du relief.|أضف عمقًا.
+Sample a surface, sculpt a volume or import a model.|Échantillonnez une surface, sculptez un volume ou importez un modèle.|وزّع النقاط على سطح أو انحت مجسّمًا أو استورد نموذجًا.
+Set it in motion.|Animez la forme.|حرّك الشكل.
+Shape the path between two forms and scrub through time.|Tracez le parcours entre deux formes et parcourez la chronologie.|ارسم المسار بين شكلين وتنقّل عبر الزمن.
+. Video uses offline WebCodecs only.|. La vidéo utilise uniquement WebCodecs hors ligne.|. يستخدم الفيديو WebCodecs محليًا فقط.
 2.5D relief|Relief 2.5D|نقش بارز 2.5D
 3D & point clouds|3D et nuages de points|ثلاثي الأبعاد وسحب النقاط
 3D models|Modèles 3D|نماذج ثلاثية الأبعاد

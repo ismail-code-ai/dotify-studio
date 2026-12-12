@@ -251,3 +251,11 @@ ESLint, strict TypeScript, 137 Vitest cases and the production build passed. The
 - No physical iPhone was available. Check Safari, storage, touch, safe areas, downloads, accessibility and translated diagnostics on devices. Browser preferences, cached projects and favorites do not transfer across preview domains. The owner's approval gates any merge. Phase 08 has not started.
 - Final regression run passed 68 browser checks without retries, with two existing Chromium-only checks skipped by WebKit. All eight focused product checks passed on the final build. ESLint, strict TypeScript, all 140 unit tests, Vite build, the Phase 06 decoder script and isolated package builds passed. The localization check covered all three languages on both browser engines.
 - The matched 1440 × 900 software benchmark recorded 79,037 versus 84,884 initial JS bytes, 196 ms median first paint in each build, 27.6 hero draws per second on the candidate and a 33.3 to 48.7 ms change in the two-frame scroll probe. The candidate also took longer for zoom, dialog opening and PNG readiness. See the raw results in the QA directory.
+
+## Phase 07.1 · Cinematic scroll review
+
+Revised the homepage from `52e1dd3` on the existing Phase 07 branch. Removed timed study selection and hero navigation. The same points move through a fold, burst, photograph, wordmark, knot and wave into the live lab. The gallery keeps its 24 sculptures. The seven GLSL background functions follow the same normalized scroll position. A final quiet-frame submission corrects stale WebKit presentation observed during screenshot checks.
+
+Three paired Chromium software runs show 62 to zero median idle hero draws over 2.2 seconds and 44.25 to 33.35 ms median scroll-to-second-callback time. Homepage JS transfer increased. See [measurements, browser recordings and visual review](docs/qa/phase-07-1/README.md). Physical iPhone testing and owner approval remain pending. No production release or Phase 08 work.
+
+Lint, strict types, 140 unit tests, production build and sample decoding passed. The full Chromium and WebKit run passed 72 with two existing skips. The final focused browser rerun passed all 16 including the new visible-frame comparison.

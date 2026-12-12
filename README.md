@@ -120,7 +120,7 @@ Choose **Export** in Studio, 3D or Motion. Pick a format and quality, review the
 
 ## Phase 07 preview
 
-On the homepage, move over the sculpture, cycle studies, or scroll through the reversible Grace Hopper transformation. The conversion lab lets you compare a source and result before handing the work to Studio. The live sculpture browser has 24 forms and 12 procedural backgrounds. Its Studio link opens the base form as editable point geometry. The lighting, noise and other presentation controls in the browser are preview settings.
+Scroll the homepage in either direction to move from the folded sculpture through a photographic surface, DOTIFY lettering, a knot and a wave. Stop to hold the frame. Use **Try the demo** to skip to the conversion lab. With reduced motion the opening illustration stays still. The conversion lab lets you compare a source and result before handing the work to Studio. The live sculpture browser has 24 forms and 12 procedural backgrounds. Its Studio link opens the base form as editable point geometry. The lighting, noise and other presentation controls in the browser are preview settings.
 
 - **Gallery** filters by category and name. Save favorites with the heart, open the detail view and follow its Studio link.
 - **Studio** has a collapsible source column and a resizable adjustments panel. Use the arrow keys on the divider or drag it. On phones, choose a tool along the bottom and expand, reduce or close its panel.
@@ -134,4 +134,6 @@ Use Save and give the work a name. Saving again with the same name updates the o
 
 **Clearing site data or losing the browser profile can remove everything.** Export .dotify backups and retain original files. If a write fails, use Export before freeing space. Local saves keep decoded pixels or generated source descriptions, supported 3D geometry and camera state, or a Motion project and matched point pairs. They do not archive undo stacks or live gestures. Imported static .dotify files reopen in the preview and export dialog. Imported Motion timelines remain editable with sampled sources.
 
-[Phase 07 review, videos and testing](docs/qa/phase-07/README.md)
+[Phase 07.1 scroll review](docs/qa/phase-07-1/README.md) · [Phase 07 review, videos and testing](docs/qa/phase-07/README.md)
+
+The homepage uses GSAP 3.13.0 and ScrollTrigger under the [GSAP Standard no-charge license](https://gsap.com/standard-license/). Copyright 2008–2025 GreenSock. Both are bundled locally.

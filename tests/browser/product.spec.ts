@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test'
 test('keyboard study navigation, gallery filters and persistent favorites', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Next study' }).press('Enter')
-  await expect(page.locator('.art-caption')).toContainText('Liquid Wave')
-  await page.getByRole('link', { name: 'Explore the gallery' }).click()
+  await expect(page.getByRole('button', {name:'Next study'})).toHaveCount(0)
+  await page.getByRole('link', { name: 'Explore the gallery' }).press('Enter')
   await page.getByRole('button', { name: 'Abstract', exact: true }).click()
   await expect(page.locator('.poster')).toHaveCount(24)
   await page.getByRole('searchbox').fill('Knot')
