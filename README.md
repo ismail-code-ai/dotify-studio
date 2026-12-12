@@ -57,3 +57,21 @@ On mobile, Sources manages imports, Styles shows rendered preset thumbnails, and
 Undo and Redo cover edits to the active source. Use Ctrl or Command + Z, Shift + Ctrl or Command + Z, or Ctrl + Y. Ctrl and Command shortcuts preserve native text editing inside numeric inputs. Auto Enhance can switch between previous and adjusted settings. Image preparation can crop, rotate, flip and erase parts of the image without changing the source file.
 
 The Grace Hopper photograph is a public-domain U.S. Navy image bundled from [Matplotlib's sample data](https://github.com/matplotlib/matplotlib/blob/v3.10.0/lib/matplotlib/mpl-data/sample_data/grace_hopper.jpg). The six illustrated subjects are original artwork. To regenerate the static studies and presets, run `node scripts/generate-studies.mjs` with Playwright Chromium installed. For the RGB visual comparison and timing script, run `node scripts/compare-conversion.mjs` with Chromium and WebKit installed.
+
+## Phase 03 typography, logos and shapes
+
+Open **Sources → Text** for lettering, or **Sources → Shapes** for geometric shapes, creative silhouettes and repeating 2D patterns. The active source has its own controls in **Adjustments**. Choose a visual recipe in **Styles** or open an editable study from the landing page. Every preset can be changed after selection, and the preview and history controls work with the new sources.
+
+**Sources → Logos** accepts a transparent PNG or simple SVG and fits the visible artwork. Use **Logo conversion** for silhouette, outline, filled or original-color marks. The SVG allowlist still rejects scripts, asset references, embedded images and unsupported elements. Prepare lettering in Text, or convert it to paths before importing it as SVG.
+
+English, French, Arabic and mixed-script lettering use local fonts. Space Grotesk, Inter, IBM Plex Mono, Bebas Neue, Playfair Display, Orbitron, Cairo, Tajawal, IBM Plex Sans Arabic and Noto Sans Arabic are available. Arabic text uses the chosen Arabic-capable face or Noto Sans Arabic as fallback. Arabic lines keep native spacing to preserve joining, and automatic direction is resolved for each line. Fontsource extracts for the seven additional families use version 5.3.1 and retain their SIL Open Font License notices in `public/licenses/`. Extra font files load when used.
+
+Use up to 360 Unicode code points across eight lines. Oversized compositions fit within the artboard before positioning. Run `node scripts/generate-creative.mjs` to regenerate the 16 local thumbnails with Chromium installed.
+
+| Shape family | Sources |
+| --- | --- |
+| Geometry | Circle, Square, Rectangle, Triangle, Pentagon, Hexagon, Octagon, Diamond, Star, Ring |
+| Creative | Heart, Crescent moon, Infinity symbol, Spiral, Wave, Flower, Cross, Arrow, Abstract blob, Cube outline, Sphere silhouette |
+| Patterns | Dot grid, Radial pattern, Concentric circles, Spiral galaxy pattern, Wave grid, Checkerboard, Noise field |
+
+Generated sources share Classic Halftone, Ordered Dithering, Floyd–Steinberg Dithering, Stippling, Pixel Dots, Edge Particles and RGB Particles. RGB takes its color from the source, so a white text or shape mask has neutral RGB. The foreground picker controls color in the other compatible modes. Logos can retain their imported colors through Original color.

@@ -3,6 +3,7 @@ import { ArrowUpRight, LockKeyhole } from 'lucide-react'
 import { DisplaySwitch, ImageInput, ImagePreview, useImageTools } from '../editor/ImageTools'
 import { modes, type Settings } from '../engines/image'
 import { continueInStudio } from '../editor/transfer'
+import { creativePresets } from '../presets/creative'
 import { HeroFrames } from './HeroFrames'
 import './landing.css'
 
@@ -112,7 +113,7 @@ export default function Landing() {
         <header className="section-heading">
           <div>
             <h2>Particle studies.</h2>
-            <p>Eight sources, each treated in the same conversion engine.</p>
+            <p>Photographs, lettering and geometric studies from the same particle engine.</p>
           </div>
         </header>
         <div className="studies">
@@ -135,6 +136,26 @@ export default function Landing() {
               </span>
             </a>
           ))}
+          {creativePresets
+            .filter((preset) =>
+              [
+                'particle-wordmark',
+                'fine-typography',
+                'arabic-particle-art',
+                'geometric-halftone',
+                'spiral-galaxy',
+              ].includes(preset.id),
+            )
+            .map((preset) => (
+              <a className="study" key={preset.id} href={`/studio?creative=${preset.id}`}>
+                <img src={`/studies/creative/${preset.id}.webp`} alt="" loading="lazy" />
+                <span>
+                  <b>{preset.name}</b>
+                  <small>{preset.source.kind === 'text' ? 'Editable typography' : 'Editable geometry'}</small>
+                  <ArrowUpRight size={15} />
+                </span>
+              </a>
+            ))}
         </div>
       </section>
       <section className="site-width landing-section workflow">

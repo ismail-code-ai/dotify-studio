@@ -9,3 +9,7 @@ Run lint, strict TypeScript checks, Vitest, the production build, and Playwright
 ## Corrective milestone 02.5
 
 Keep the mobile canvas and editing sheets inside the safe-area viewport. Keep image transformations, presets and history local. Validate both browser projects and the responsive matrix before merging corrective work. Phase 03 requires separate user approval.
+
+## Phase 03 sources
+
+Keep generated source descriptions serializable and keep worker conversion local. Preserve whole-line Arabic shaping and the SVG allowlist. Test editable presets, matched comparison bounds and both browser projects before merging. Phase 04 requires separate approval.

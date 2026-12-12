@@ -1,0 +1,97 @@
+.source-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.source-kinds button {
+  background: var(--bg);
+  color: var(--text);
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.source-kinds button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.creative-controls summary > svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 5px;
+}
+.creative-controls textarea,
+.creative-number input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--strong-border);
+  border-radius: 4px;
+  font: inherit;
+  padding: 8px;
+}
+.creative-controls textarea {
+  margin-top: 5px;
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.45;
+  unicode-bidi: plaintext;
+}
+.creative-controls .creative-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  margin: 8px 0;
+}
+.creative-number input {
+  margin-top: 4px;
+}
+.creative-fields select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.creative-more {
+  border-top: 1px solid var(--border);
+  margin-top: 9px;
+}
+.creative-more summary {
+  font-size: 12px;
+}
+.creative-source-title {
+  padding: 10px 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.creative-presets-label {
+  padding: 12px 10px 0;
+  font-size: 13px;
+}
+.creative-viewport[data-empty='true'] .editor-art::after {
+  content: 'Edit the source to render artwork';
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.creative-controls input[type='range'] {
+  min-height: 40px;
+}
+@media (max-width: 820px) {
+  .source-kinds button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .creative-controls textarea,
+  .creative-number input {
+    font-size: 16px;
+  }
+}

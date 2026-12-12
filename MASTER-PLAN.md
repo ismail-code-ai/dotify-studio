@@ -18,3 +18,7 @@ Phase 02 should build on the procedural renderer boundary. Add a local decode an
 ## Corrective milestone 02.5
 
 Branch `feat/phase-02-5-experience-overhaul` builds on Phase 02 and adds the conversion-focused landing page, native-style mobile workspace, image preparation, bounded history, visual presets and RGB corrections. It includes desktop and emulated WebKit verification, before-and-after captures, a preview deployment and a gated production merge. The eight development phases retain their existing numbering and scope.
+
+## Phase 03 delivery scope
+
+Phase 03 adds local multilingual text rasterization, 28 two-dimensional shape and pattern sources, a safe PNG/SVG logo workflow, 16 editable visual presets and landing gallery links. It extends the shared worker-backed editor and keeps the later model, motion and export phases separately gated.

@@ -1,3 +1,5 @@
+import { fitLogo } from './logo'
+
 export type Source = {
   name: string
   bytes: number
@@ -98,11 +100,12 @@ function sanitize(text: string) {
   return new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' })
 }
 
-export async function decode(file: File, signal: AbortSignal): Promise<Source> {
+export async function decode(file: File, signal: AbortSignal, logo = false): Promise<Source> {
   if (!file.size || file.size > 20 * 1024 ** 2) throw Error('Choose a nonempty image up to 20 MB.')
   const bytes = new Uint8Array(await file.arrayBuffer())
   signal.throwIfAborted()
   const header = rasterHeader(bytes)
+  if (logo && header && header.type !== 'image/png') throw Error('Choose a PNG or simple SVG for Logos.')
   let blob: Blob
   if (header) {
     checkSize(header.width, header.height)
@@ -131,13 +134,15 @@ export async function decode(file: File, signal: AbortSignal): Promise<Source> {
     canvas.height = Math.max(1, Math.round(height * ratio))
     const ctx = canvas.getContext('2d')!
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const fitted = logo ? fitLogo(pixels) : pixels
     return {
       name: file.name,
       bytes: file.size,
-      width,
-      height,
+      width: logo ? fitted.width : width,
+      height: logo ? fitted.height : height,
       compact,
-      pixels: ctx.getImageData(0, 0, canvas.width, canvas.height),
+      pixels: fitted,
     }
   } finally {
     signal.removeEventListener('abort', cancel)

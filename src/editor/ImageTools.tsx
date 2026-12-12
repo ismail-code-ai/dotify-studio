@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Upload } from 'lucide-react'
 import { defaults, looks, modes, type Settings } from '../engines/image'
+import type { GeneratedSource } from '../engines/studioSources'
+import type { Source } from '../engines/importImage'
 import { decode } from '../engines/importImage'
 import './images.css'
 import { freshPreparation, suggest, type Preparation } from '../engines/preparation'
@@ -8,18 +10,40 @@ import { useHistory } from '../hooks/useHistory'
 import { clearTransfer, getTransfer } from './transfer'
 import { useCanvasGestures } from './useCanvasGestures'
 
-type Result = { pixels: ImageData; count: number; prepared?: ImageData }
+type Result = {
+  source: Source
+  generated?: GeneratedSource
+  settings: Settings
+  pixels: ImageData
+  count: number
+  prepared?: ImageData
+  marks?: Float32Array
+}
 type Display = 'Original' | 'Particles' | 'Compare'
 
-export function useImageTools(acceptTransfer = false) {
+export function useImageTools(
+  acceptTransfer = false,
+  initial?: { source: GeneratedSource; settings: Partial<Settings>; id: string },
+) {
   const transfer = acceptTransfer ? getTransfer() : undefined
-  const [source, setSource] = useState(transfer?.source)
+  const [uploaded, setUploaded] = useState(transfer?.source)
+  const [raster, setRaster] = useState<{ description: GeneratedSource; source: Source }>()
   const history = useHistory({
-    settings: transfer?.settings ?? defaults,
+    settings: initial ? { ...defaults, ...initial.settings } : (transfer?.settings ?? defaults),
     preparation: freshPreparation,
-    look: '',
+    look: initial?.id ?? '',
+    generated: initial?.source,
   })
-  const { settings, preparation, look } = history.value
+  const { settings, preparation, look, generated } = history.value
+  const uploadedState = useRef(history.value)
+  useEffect(() => {
+    if (uploaded && !generated) uploadedState.current = history.value
+  }, [uploaded, generated, history.value])
+  const source = generated
+    ? raster?.description.kind === generated.kind
+      ? raster.source
+      : undefined
+    : uploaded
   const [masking, setMasking] = useState(false)
   const [enhancement, setEnhancement] = useState<{
     before: Settings
@@ -40,7 +64,18 @@ export function useImageTools(acceptTransfer = false) {
   useEffect(() => () => request.current?.abort(), [])
 
   function reset() {
-    history.edit(() => ({ settings: { ...defaults }, preparation: freshPreparation, look: '' }))
+    history.edit((value) => ({
+      ...value,
+      settings: {
+        ...defaults,
+        logo: value.settings.logo,
+        transparent: !!value.settings.logo,
+        spacing: value.generated ? 6 : defaults.spacing,
+        size: value.generated || value.settings.logo ? 86 : defaults.size,
+      },
+      preparation: freshPreparation,
+      look: '',
+    }))
     setMasking(false)
     setEnhancement(undefined)
     setDisplay('Particles')
@@ -49,15 +84,16 @@ export function useImageTools(acceptTransfer = false) {
   }
   function remove() {
     request.current?.abort()
-    setSource(undefined)
+    setUploaded(undefined)
+    setRaster(undefined)
     setResult(undefined)
     setLoading(false)
     setProgress(100)
-    history.clear({ settings: defaults, preparation: freshPreparation, look: '' })
+    history.clear({ settings: defaults, preparation: freshPreparation, look: '', generated: undefined })
     setMasking(false)
     setEnhancement(undefined)
   }
-  async function open(input: File | string) {
+  async function open(input: File | string, logo = false) {
     request.current?.abort()
     const task = new AbortController()
     request.current = task
@@ -70,16 +106,24 @@ export function useImageTools(acceptTransfer = false) {
         if (!response.ok) throw Error('Sample unavailable.')
         file = new File([await response.blob()], file)
       }
-      const next = await decode(file, task.signal)
+      const next = await decode(file, task.signal, logo)
       if (task.signal.aborted) return false
-      history.clear({ settings: defaults, preparation: freshPreparation, look: '' })
+      history.clear({
+        settings: logo
+          ? { ...defaults, logo: 'Silhouette', transparent: true, spacing: 6, size: 86 }
+          : defaults,
+        preparation: freshPreparation,
+        look: '',
+        generated: undefined,
+      })
       setMasking(false)
       setEnhancement(undefined)
       setDisplay('Particles')
       setSplit(50)
       setProgress(0)
       setResult(undefined)
-      setSource(next)
+      setUploaded(next)
+      setRaster(undefined)
       return true
     } catch (e) {
       if (!task.signal.aborted) setError(e instanceof Error ? e.message : 'Cannot read image.')
@@ -90,7 +134,47 @@ export function useImageTools(acceptTransfer = false) {
   }
 
   useEffect(() => {
-    if (!source) return
+    if (!generated) return
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        setProgress(0)
+        setError('')
+        const compact = matchMedia('(max-width: 820px)').matches || navigator.hardwareConcurrency <= 4
+        const { rasterSource } = await import('../engines/rasterSources')
+        if (!active) return
+        const pixels = await rasterSource(generated, compact)
+        if (active)
+          setRaster({
+            description: generated,
+            source: {
+              name: generated.kind === 'text' ? 'Text' : generated.shape,
+              compact,
+              pixels,
+              bytes: 0,
+              width: pixels.width,
+              height: pixels.height,
+            },
+          })
+      } catch (error) {
+        if (active) {
+          setProgress(100)
+          setError(
+            error instanceof Error && error.message.startsWith('Use up to')
+              ? error.message
+              : 'Could not render the source. Try selecting the font again.',
+          )
+        }
+      }
+    }, 85)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [generated])
+
+  useEffect(() => {
+    if (!source || (generated && raster?.description !== generated)) return
     let active = true
     let worker: Worker | undefined
     const fail = () => {
@@ -108,15 +192,25 @@ export function useImageTools(acceptTransfer = false) {
           if (!active) return
           if ('progress' in data) return setProgress(data.progress)
           setResult({
+            source,
+            generated,
+            settings,
             pixels: new ImageData(data.data, data.width, data.height),
             count: data.count,
             prepared: data.prepared,
+            marks: data.marks,
           })
           setProgress(100)
           worker?.terminate()
         }
         worker.onmessageerror = fail
-        worker.postMessage({ pixels: source.pixels, compact: source.compact, settings, preparation })
+        worker.postMessage({
+          pixels: source.pixels,
+          compact: source.compact,
+          settings,
+          preparation,
+          collectMarks: !!generated || !!settings.logo,
+        })
       } catch {
         fail()
       }
@@ -126,11 +220,47 @@ export function useImageTools(acceptTransfer = false) {
       clearTimeout(timer)
       worker?.terminate()
     }
-  }, [source, settings, preparation])
+  }, [source, settings, preparation, generated, raster])
+  const visibleResult =
+    result?.source === source || (generated && result?.generated?.kind === generated.kind)
+      ? result
+      : undefined
   return {
-    source,
+    source: visibleResult?.source ?? source,
+    pending:
+      !error &&
+      (loading ||
+        (!!(source || generated) &&
+          (progress < 100 ||
+            !result ||
+            result.settings !== settings ||
+            result.generated !== generated ||
+            result.source !== source))),
+    generated,
+    compose: (description: GeneratedSource, patch?: Partial<Settings>, id = '', group?: string) => {
+      request.current?.abort()
+      setLoading(false)
+      setMasking(false)
+      setEnhancement(undefined)
+      history.edit(
+        (value) => ({
+          ...value,
+          generated: description,
+          look: id,
+          preparation: value.generated === description ? value.preparation : freshPreparation,
+          settings: patch ? { ...defaults, ...patch } : { ...value.settings, logo: undefined },
+        }),
+        group,
+      )
+    },
+    showUploaded: () => {
+      const previous = uploadedState.current
+      setProgress(100)
+      setError('')
+      history.edit((value) => (value.generated ? { ...previous, generated: undefined } : value))
+    },
     settings,
-    result,
+    result: visibleResult,
     loading,
     progress,
     error,
@@ -185,10 +315,12 @@ export function ImageInput({
   tools,
   open,
   showStyles = true,
+  logo = false,
 }: {
   tools: Tools
   open: (file: File | string) => void
   showStyles?: boolean
+  logo?: boolean
 }) {
   const picker = useRef<HTMLInputElement>(null)
   const { source } = tools
@@ -199,7 +331,7 @@ export function ImageInput({
         ref={picker}
         type="file"
         aria-label="Local image"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        accept={logo ? 'image/png,image/svg+xml' : 'image/png,image/jpeg,image/webp,image/svg+xml'}
         onChange={(event) => {
           const file = event.target.files?.[0]
           if (file) open(file)
@@ -208,10 +340,10 @@ export function ImageInput({
       />
       <button className="drop" onClick={() => picker.current?.click()}>
         <Upload size={17} />
-        {source ? 'Replace image' : 'Import image'}
-        <small>Drop PNG, JPEG, WebP or SVG</small>
+        {logo ? 'Import logo' : source && !tools.generated ? 'Replace image' : 'Import image'}
+        <small>{logo ? 'Transparent PNG or simple SVG' : 'Drop PNG, JPEG, WebP or SVG'}</small>
       </button>
-      {source && (
+      {source && !tools.generated && (
         <div className="file-info">
           {source.name}
           <br />
@@ -219,16 +351,16 @@ export function ImageInput({
           <button onClick={tools.remove}>Remove image</button>
         </div>
       )}
-      <p className="panel-label">Sample images</p>
+      <p className="panel-label">{logo ? 'Sample logo' : 'Sample images'}</p>
       <div className="samples">
-        {['astronaut.png', 'summit.svg', 'portrait.jpg'].map((name, i) => (
+        {(logo ? ['logos/wordmark.svg'] : ['astronaut.png', 'summit.svg', 'portrait.jpg']).map((name, i) => (
           <button key={name} onClick={() => open(name)}>
             <img src={'/' + name} alt="" />
-            {['Astronaut', 'Summit', 'Portrait'][i]}
+            {logo ? 'DOTIFY wordmark' : ['Astronaut', 'Summit', 'Portrait'][i]}
           </button>
         ))}
       </div>
-      {source && showStyles && <ImageStyles tools={tools} />}
+      {source && !tools.generated && !logo && showStyles && <ImageStyles tools={tools} />}
     </div>
   )
 }
@@ -260,10 +392,11 @@ const sliders = [
   ['randomness', 'Randomness', 0, 100],
 ] as const
 
-export function ImageProperties({ tools }: { tools: Tools }) {
+export function ImageProperties({ tools, children }: { tools: Tools; children?: ReactNode }) {
   const { settings: s, edit } = tools
   return (
     <div className="property-group image-settings">
+      {children}
       <details open className="inspector-group">
         <summary>Particle appearance</summary>
         <label>
@@ -332,7 +465,7 @@ export function ImageProperties({ tools }: { tools: Tools }) {
         <label className="color-row">
           Foreground
           <input
-            disabled={s.original || s.mode === 'RGB Particles'}
+            disabled={s.logo ? s.logo === 'Original color' : s.original || s.mode === 'RGB Particles'}
             type="color"
             value={s.foreground}
             onChange={(e) => edit({ foreground: e.target.value })}
@@ -352,12 +485,19 @@ export function ImageProperties({ tools }: { tools: Tools }) {
             ['original', 'Original image colors'],
             ['transparent', 'Transparent background'],
           ] as const
-        ).map(([key, label]) => (
-          <label key={key} className="color-row">
-            {label}
-            <input type="checkbox" checked={s[key]} onChange={(e) => edit({ [key]: e.target.checked })} />
-          </label>
-        ))}
+        )
+          .filter(([key]) => key !== 'original' || !s.logo)
+          .map(([key, label]) => (
+            <label key={key} className="color-row">
+              {label}
+              <input
+                disabled={key === 'original' && !!s.logo}
+                type="checkbox"
+                checked={s[key]}
+                onChange={(e) => edit({ [key]: e.target.checked })}
+              />
+            </label>
+          ))}
       </details>
       <details className="inspector-group">
         <summary>Advanced</summary>
@@ -392,10 +532,12 @@ export function ImageProperties({ tools }: { tools: Tools }) {
           />
         </label>
       </details>
-      <details className="inspector-group">
-        <summary>Image preparation</summary>
-        <PreparationFields tools={tools} />
-      </details>
+      {!tools.generated && (
+        <details className="inspector-group">
+          <summary>Image preparation</summary>
+          <PreparationFields tools={tools} />
+        </details>
+      )}
     </div>
   )
 }

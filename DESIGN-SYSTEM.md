@@ -20,3 +20,7 @@ Orange marks available actions and selected values. Use fine borders to separate
 The portrait specimen changes through six scroll stages in a single pinned frame. The editorial landing pairs the specimen with a large Space Grotesk title, then gives visitors a working conversion canvas and a gallery of eight sources. Inter carries navigation and form controls. IBM Plex Mono identifies values and specimen captions. The reduced-motion frame is a static halftone.
 
 Mobile Studio uses a compact toolbar, a fitted artwork stage, independent half or expanded sheets, and bottom navigation. The sheet handle gives direct drag control and an accessible button. The canvas and dock stay visible as a panel scrolls. In landscape, the active panel sits beside the canvas. Desktop uses a source column, centered canvas and resizable inspector. Orange identifies the active tool, focused handle and selected visual preset, with text and pressed states providing redundant cues.
+
+## Phase 03 source controls
+
+Images, Text, Shapes, Logos and Procedural sources have a labelled selector inside Sources. Text and Shapes use the same compact adjustment groups and visual preset tiles as image studies. Source settings precede particle settings in the inspector. Advanced placement and treatment controls sit in collapsible groups. The editing textarea uses native direction, while the wider Studio interface retains its existing direction.
