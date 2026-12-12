@@ -143,6 +143,8 @@ export function convert(
   const originalColor = s.logo ? s.logo === 'Original color' : s.original
   const baseRadius = (pitch * s.size) / 200
   const edgeWeight = s.logo ? (s.edgePreservation ?? 65) / 100 : 0
+  const circle = s.shape === 'Circle',
+    cross = s.shape === 'Cross'
   let count = 0
   function mark(cx: number, cy: number, radius: number, color: number, alpha: number) {
     if (radius <= 0 || !alpha) return
@@ -158,13 +160,16 @@ export function convert(
     const red = color >> 16,
       green = (color >> 8) & 255,
       blue = color & 255
-    for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(height, cy + radius); y++) {
-      for (let x = Math.max(0, Math.floor(cx - radius)); x < Math.min(width, cx + radius); x++) {
-        const dx = Math.abs(x + 0.5 - cx),
-          dy = Math.abs(y + 0.5 - cy)
-        let distance = Math.max(dx, dy)
-        if (s.shape === 'Circle') distance = Math.sqrt(dx * dx + dy * dy)
-        if (s.shape === 'Cross') distance = Math.max(distance, Math.min(dx, dy) + radius * 0.68)
+    const left = Math.max(0, Math.floor(cx - radius)),
+      right = Math.min(width, cx + radius)
+    const bottom = Math.min(height, cy + radius)
+    for (let y = Math.max(0, Math.floor(cy - radius)); y < bottom; y++) {
+      const dy = Math.abs(y + 0.5 - cy),
+        dy2 = dy * dy
+      for (let x = left; x < right; x++) {
+        const dx = Math.abs(x + 0.5 - cx)
+        let distance = circle ? Math.sqrt(dx * dx + dy2) : Math.max(dx, dy)
+        if (cross) distance = Math.max(distance, Math.min(dx, dy) + radius * 0.68)
         const coverage = clamp(radius + 0.5 - distance) * alpha
         const offset = (y * width + x) * 4
         if (coverage * 255 > data[offset + 3]!) {

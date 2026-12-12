@@ -1,5 +1,9 @@
+import { Sections } from '../Sections'
+import { forms, surface } from '../../art/surfaces'
+import { current as opened } from '../../projects/local'
+import { InspectorResize } from '../InspectorResize'
 import { ExportButton } from '../../export/Button'
-import {openMotion} from '../../motion/entry'
+import { openMotion } from '../../motion/entry'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Crosshair,
@@ -115,10 +119,22 @@ function Range({
   onChange: (v: number) => void
 }) {
   return (
-    <label className="three-range">
+    <div className="three-range">
       <span>
         {label}
-        <output>{value.toLocaleString()}</output>
+        <input
+          type="number"
+          className="exact7"
+          aria-label={label + ' value'}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(e) => {
+            const n = e.target.valueAsNumber
+            if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n)))
+          }}
+        />
       </span>
       <input
         type="range"
@@ -129,7 +145,7 @@ function Range({
         value={value}
         onChange={(e) => onChange(+e.target.value)}
       />
-    </label>
+    </div>
   )
 }
 function Toggle({
@@ -150,7 +166,7 @@ function Toggle({
 }
 function Group({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
   return (
-    <details className="three-group inspector-group" open={open}>
+    <details data-section={title} className="three-group inspector-group" open={open}>
       <summary>{title}</summary>
       <div>{children}</div>
     </details>
@@ -163,7 +179,18 @@ export default function ThreeStudio({
   sourcePixels,
   ...theme
 }: ThemeProps & { active: boolean; onBack: () => void; sourcePixels?: ImageData }) {
-  const history = useHistory(defaults)
+  const saved =
+    opened?.card.kind === 'Spatial'
+      ? (opened.data.editor as {
+          state: typeof defaults
+          model?: Model
+          pixels?: ImageData
+          pose?: ReturnType<ViewportEngine['pose']>
+        })
+      : undefined
+  const pose = useRef(saved?.pose)
+  const [inspector, resize] = useState(290)
+  const history = useHistory(saved?.state ?? defaults)
   const state = history.value
   const edit = <K extends keyof typeof defaults>(key: K, value: (typeof defaults)[K], group?: string) =>
     history.edit((current) => ({ ...current, [key]: value }), group)
@@ -173,8 +200,8 @@ export default function ThreeStudio({
     history.edit((current) => ({ ...current, appearance: { ...current.appearance, ...change } }), group)
   const relief = (change: Partial<ReliefControls>, group?: string) =>
     history.edit((current) => ({ ...current, relief: { ...current.relief, ...change } }), group)
-  const [model, setModel] = useState<Model>()
-  const [pixels, setPixels] = useState<ImageData>()
+  const [model, setModel] = useState<Model | undefined>(saved?.model)
+  const [pixels, setPixels] = useState<ImageData | undefined>(saved?.pixels)
   const [output, setOutput] = useState<Result>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
@@ -341,6 +368,10 @@ export default function ThreeStudio({
   ])
   useEffect(() => {
     viewport.current?.setCloud(output?.cloud, modelForPreview)
+    if (output?.cloud && pose.current && viewport.current) {
+      viewport.current.restorePose(pose.current)
+      pose.current = undefined
+    }
   }, [output, modelForPreview])
   useEffect(() => {
     viewport.current?.setView(
@@ -508,7 +539,28 @@ export default function ThreeStudio({
       initial.current.done = true
       const sample = samples3D.find((item) => item.id === initial.current.sample)
       const preset = spatialPresets.find((item) => item.id === initial.current.preset)
-      if (sample) void loadFile(sample.file)
+      const id = Number(new URLSearchParams(location.search).get('study') ?? -1)
+      if (Number.isInteger(id) && forms[id]) {
+        const positions = new Float32Array(30000 * 3),
+          colors = new Float32Array(positions.length)
+        for (let i = 0; i < 30000; i++) {
+          positions.set(surface(id, (i % 300) / 300, Math.floor(i / 300) / 100, 0, (i * 0.61803) % 1), 3 * i)
+          colors.set(i % 300 < 90 ? [1, 0.16, 0.02] : [0.93, 0.94, 0.98], 3 * i)
+        }
+        const name = forms[id]!
+        setModel({
+          name,
+          bytes: positions.byteLength + colors.byteLength,
+          parts: [{ name, positions, colors, triangles: new Uint32Array() }],
+        })
+        history.clear({
+          ...defaults,
+          source: 'Imported model',
+          preset: '',
+          sampling: { ...samplingDefaults, method: 'Vertices', count: 30000 },
+          appearance: { ...appearanceDefaults, colorMode: 'Original model colors' },
+        })
+      } else if (sample) void loadFile(sample.file)
       else if (preset) void choose(preset)
     })
     return () => clearTimeout(timer)
@@ -632,6 +684,13 @@ export default function ThreeStudio({
             <Redo2 size={18} />
           </button>
           <ExportButton
+            workspace="Spatial"
+            editor={() => ({
+              state,
+              model: currentSource === 'Imported model' ? model : undefined,
+              pixels: currentSource === '2.5D relief' ? pixels : undefined,
+              pose: viewport.current?.pose(),
+            })}
             disabled={!canRender}
             getInput={() => ({
               kind: 'Spatial',
@@ -647,6 +706,7 @@ export default function ThreeStudio({
       <main
         id={active ? 'main-content' : undefined}
         className="workspace three-workspace"
+        style={{ '--inspector-width': inspector + 'px' } as React.CSSProperties}
         data-panel={panel}
         data-tall={tall}
       >
@@ -838,7 +898,9 @@ export default function ThreeStudio({
           aria-label="3D Adjustments"
         >
           {handle}
+          <InspectorResize width={inspector} setWidth={resize} />
           <h2>3D Adjustments</h2>
+          <Sections space />
           <div className="three-inspector">
             <Group title="Geometry" open>
               {currentSource === 'Procedural' && (
@@ -1080,6 +1142,8 @@ export default function ThreeStudio({
                 items={marks3D}
                 onChange={(shape) => appearance({ shape: shape as Appearance['shape'] })}
               />
+            </Group>
+            <Group title="Lighting">
               {appearanceRange('fade', 'Depth fade')}
               {appearanceRange('fog', 'Distance fog')}
               {appearanceRange('glow', 'Glow')}

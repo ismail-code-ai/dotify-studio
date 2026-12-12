@@ -36,3 +36,13 @@ The Motion workspace adds a seekable particle timeline, editable keys, camera pa
 Export is available from the planar, spatial and Motion headers. The release covers stills, projected paths, time-sampled animation, conditional browser video, point data, portable sampled scenes and independent website packages. [QA and sample files](docs/qa/phase-06/README.md) document compatibility boundaries. The local library and dashboard remain out of scope.
 
 **Unresolved design issue for the final redesign and QA phase.** The owner is dissatisfied with Motion Studio on mobile. Revisit timeline density, panel navigation, touch targets and available canvas space with the owner on a physical phone. The Phase 06 fullscreen export dialog leaves the Motion layout intact.
+
+## Phase 07 · Visual redesign and local creation
+
+The review branch builds on Phase 06 merge 2c9deec. It includes the interactive exhibition, procedural surfaces and backgrounds, Studio panels, two Motion levels, local Projects, Gallery, documentation, language switching and the revised export presentation. Phase 06 export formats and decoder checks remain in scope for regression testing.
+
+**Approval pending.** The previous mobile Motion layout was rejected. Review the new full-width preview, playback controls, expandable timeline and editing sheets in both orientations. See [the visual review](docs/qa/phase-07/README.md). The automatic preview is the review target. Keep production on accepted main until the owner explicitly approves the design and required checks pass. Phase 08 has not started.
+
+### Phase 07.1 · Cinematic scroll review
+
+Corrective homepage milestone within Phase 07 and PR #6. Replace autoplay with reversible scroll, verify shader output and provide browser evidence. Owner approval is required before merge. Phase 08 remains separate.

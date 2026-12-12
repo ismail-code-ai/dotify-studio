@@ -1,3 +1,5 @@
+import { Sections } from './Sections'
+import { current } from '../projects/local'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Upload } from 'lucide-react'
 import { defaults, looks, modes, type Settings } from '../engines/image'
@@ -26,14 +28,28 @@ export function useImageTools(
   initial?: { source: GeneratedSource; settings: Partial<Settings>; id: string },
 ) {
   const transfer = acceptTransfer ? getTransfer() : undefined
-  const [uploaded, setUploaded] = useState(transfer?.source)
+  const saved =
+    acceptTransfer && current?.card.kind === 'Planar'
+      ? (current.data.editor as {
+          uploaded?: Source
+          value: {
+            settings: Settings
+            preparation: Preparation
+            look: string
+            generated: GeneratedSource | undefined
+          }
+        })
+      : undefined
+  const [uploaded, setUploaded] = useState(saved?.uploaded ?? transfer?.source)
   const [raster, setRaster] = useState<{ description: GeneratedSource; source: Source }>()
-  const history = useHistory({
-    settings: initial ? { ...defaults, ...initial.settings } : (transfer?.settings ?? defaults),
-    preparation: freshPreparation,
-    look: initial?.id ?? '',
-    generated: initial?.source,
-  })
+  const history = useHistory(
+    saved?.value ?? {
+      settings: initial ? { ...defaults, ...initial.settings } : (transfer?.settings ?? defaults),
+      preparation: freshPreparation,
+      look: initial?.id ?? '',
+      generated: initial?.source,
+    },
+  )
   const { settings, preparation, look, generated } = history.value
   const uploadedState = useRef(history.value)
   useEffect(() => {
@@ -226,6 +242,7 @@ export function useImageTools(
       ? result
       : undefined
   return {
+    editor: { uploaded: generated ? undefined : uploaded, value: history.value },
     source: visibleResult?.source ?? source,
     pending:
       !error &&
@@ -345,7 +362,7 @@ export function ImageInput({
       </button>
       {source && !tools.generated && (
         <div className="file-info">
-          {source.name}
+          <span translate="no">{source.name}</span>
           <br />
           {source.width} × {source.height} · {Math.ceil(source.bytes / 1024)} KB
           <button onClick={tools.remove}>Remove image</button>
@@ -397,7 +414,8 @@ export function ImageProperties({ tools, children }: { tools: Tools; children?: 
   return (
     <div className="property-group image-settings">
       {children}
-      <details open className="inspector-group">
+      <Sections />
+      <details data-section="Particle appearance" open className="inspector-group">
         <summary>Particle appearance</summary>
         <label>
           Processing mode
@@ -428,7 +446,7 @@ export function ImageProperties({ tools, children }: { tools: Tools; children?: 
           </select>
         </label>
       </details>
-      <details open className="inspector-group">
+      <details open data-section="Tone" className="inspector-group">
         <summary>Tone</summary>
         <div className="enhance-actions">
           <button className="button secondary" onClick={tools.enhance}>
@@ -460,7 +478,7 @@ export function ImageProperties({ tools, children }: { tools: Tools; children?: 
           Reset tone
         </button>
       </details>
-      <details className="inspector-group">
+      <details data-section="Color" className="inspector-group">
         <summary>Color</summary>
         <label className="color-row">
           Foreground
@@ -656,7 +674,7 @@ function PreparationFields({ tools }: { tools: Tools }) {
 function Pixels({ image, label }: { image: ImageData; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    ref.current?.getContext('2d')?.putImageData(image, 0, 0)
+    ref.current?.getContext('2d', { willReadFrequently: true })?.putImageData(image, 0, 0)
   }, [image])
   return <canvas ref={ref} width={image.width} height={image.height} role="img" aria-label={label} />
 }

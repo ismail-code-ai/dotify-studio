@@ -18,9 +18,9 @@ export function Code({ pkg }: { pkg: Package }) {
     <div className="ex-code">
       <details>
         <summary>Installation and usage</summary>
-        <p>{pkg.files['README.md'] ?? 'Open index.html directly. No network required.'}</p>
+        <p translate="no" dir="ltr">{pkg.files['README.md'] ?? 'Open index.html directly. No network required.'}</p>
       </details>
-      <nav>
+      <nav translate="no" dir="ltr">
         {Object.keys(pkg.files).map((f) => (
           <button
             type="button"
@@ -35,7 +35,7 @@ export function Code({ pkg }: { pkg: Package }) {
           </button>
         ))}
       </nav>
-      <pre>
+      <pre tabIndex={0}>
         {source
           .slice(0, 5000)
           .split(/(\b(?:const|let|function|return|export|import|from|class|if|new|default)\b|"[^"\n]*")/g)

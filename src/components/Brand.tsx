@@ -1,30 +1,23 @@
-const alphabet: Record<string, string[]> = {
-  D: ['1110', '1001', '1001', '1001', '1110'],
-  O: ['0110', '1001', '1001', '1001', '0110'],
-  T: ['11111', '00100', '00100', '00100', '00100'],
-  I: ['1', '1', '1', '1', '1'],
-  F: ['1111', '1000', '1110', '1000', '1000'],
-  Y: ['10001', '01010', '00100', '00100', '00100'],
-}
-
-let column = 0
-const dots = [...'DOTIFY'].flatMap(letter => {
-  const rows = alphabet[letter]!
-  const start = column
-  column += rows[0]!.length + 1
-  return rows.flatMap((row, y) => [...row].flatMap((dot, x) => dot === '1' ? [{ x: start + x, y }] : []))
-})
-
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="DOTIFY STUDIO home">
-      <svg width="82" height="17" viewBox="0 0 82 17" aria-hidden="true">
-        {dots.map(({ x, y }) => (
-          <circle key={x + ':' + y} cx={2 + x * 2.9} cy={2 + y * 3.2} r="1.15"
-            fill={x === 2 && y === 0 ? 'var(--accent)' : 'currentColor'} />
-        ))}
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        {Array.from({ length: 25 }, (_, i) => {
+          const x = i % 5,
+            y = Math.floor(i / 5)
+          return x === 4 && (y === 0 || y === 4) ? null : (
+            <circle
+              key={i}
+              cx={4 + x * 6}
+              cy={4 + y * 6}
+              r={Math.max(0.65, 2.95 - 0.63 * Math.abs(x - 1) - 0.23 * Math.abs(y - 2))}
+              fill="currentColor"
+            />
+          )
+        })}
       </svg>
-      <span>STUDIO</span>
+      <b>DOTIFY</b>
+      <span>Studio</span>
     </a>
   )
 }

@@ -22,7 +22,7 @@ test('scroll reverses, gallery opens a real source and demo hands off image and 
   const hero = page.locator('.hero-story')
   await expect(hero).toHaveAttribute('data-stage', '0')
   await shot(page, info.project.name + '-landing-dark')
-  await page.evaluate(() => window.scrollTo(0, Math.round(innerHeight * 0.65)))
+  await page.evaluate(() => window.scrollTo(0, Math.round(innerHeight * 2.5)))
   await expect.poll(async () => Number(await hero.getAttribute('data-stage'))).toBeGreaterThanOrEqual(3)
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(hero).toHaveAttribute('data-stage', '0')
@@ -118,7 +118,7 @@ test('sheets, history, enhancement, crop and masking', async ({ page }, info) =>
   if (mobile) await openAdjustments(page)
   await shot(page, info.project.name + '-adjustments-light')
   await page.goto('/')
-  await expect(page.locator('.hero-artwork img').first()).toBeVisible()
+  await expect(page.locator('.film-pin canvas:visible, .film-static:visible').first()).toBeVisible()
   await shot(page, info.project.name + '-landing-light')
 })
 

@@ -1,6 +1,7 @@
 import type { Input } from '../export/scene'
+import { current as opened } from '../projects/local'
 import { ExportButton } from '../export/Button'
-import { useState, useRef, useEffect, type CSSProperties } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, type CSSProperties } from 'react'
 import {
   Pause,
   Play,
@@ -120,10 +121,17 @@ export default function Motion({
     recipe(clamp(Math.floor(Number(new URLSearchParams(location.search).get('motion')) || 0), 0, 29)),
   )
   const p = history.value
+  const [simple, setSimple] = useState(
+    () => !location.search.includes('motion=') || location.search.includes('simple=1'),
+  )
+  const [direction, direct] = useState('Forward')
+  const [tall, expand] = useState(false)
   const [index, choose] = useState(0),
-    [tab, setTab] = useState(() => (matchMedia('(max-width:720px)').matches ? '' : 'Effects')),
+    [tab, setTab] = useState(() =>
+      matchMedia('(max-width:720px)').matches ? '' : simple ? 'Timing' : 'Effects',
+    ),
     [channel, setChannel] = useState('Intensity')
-  const [width, setWidth] = useState(275)
+  const [width, setWidth] = useState(308)
   const [focus, setFocus] = useState(false),
     [mobile, setMobile] = useState(false),
     [fold, setFold] = useState(false),
@@ -153,6 +161,14 @@ export default function Motion({
     window.addEventListener('dotify-import-motion', load)
     return () => window.removeEventListener('dotify-import-motion', load)
   }, [assets, history, request, restored])
+  useEffect(() => {
+    if (opened?.data.scene.project) {
+      const timer = setTimeout(() =>
+        window.dispatchEvent(new CustomEvent('dotify-import-motion', { detail: opened?.data.scene })),
+      )
+      return () => clearTimeout(timer)
+    }
+  }, [])
   const dialog = useRef<HTMLDialogElement>(null),
     gpu = useRef<HTMLCanvasElement>(null),
     cpu = useRef<HTMLCanvasElement>(null),
@@ -213,7 +229,7 @@ export default function Motion({
     // Project updates use the existing renderer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active])
-  useEffect(() => {
+  useLayoutEffect(() => {
     stage.current?.update(p)
   }, [p])
   const { a, b, count, seed, match } = p
@@ -303,13 +319,15 @@ export default function Motion({
     setKey(0)
     seek(next.scroll.enabled ? 0 : 2.2)
     setTab(
-      matchMedia('(max-width:720px)').matches
-        ? ''
-        : next.scroll.enabled
-          ? 'Scroll'
-          : next.pointer.mode === 'Off'
-            ? 'Effects'
-            : 'Pointer',
+      simple
+        ? 'Timing'
+        : matchMedia('(max-width:720px)').matches
+          ? ''
+          : next.scroll.enabled
+            ? 'Scroll'
+            : next.pointer.mode === 'Off'
+              ? 'Effects'
+              : 'Pointer',
     )
     if (scroll.current) scroll.current.scrollTo(0, 0)
   }
@@ -321,10 +339,23 @@ export default function Motion({
       <h3>Particle sources</h3>
       {select('Source A', a, options, (a) => patch({ a }))}
       {select('Source B', b, options, (b) => patch({ b }))}
-      <p>Open Motion from a Studio source to capture it. Earlier captures stay available in both lists.</p>
-      {number('Particles', count, 100, 500000, (count) => patch({ count: Math.round(count) }, 'count'), 100)}
-      {number('Seed', seed, 1, 99999, (seed) => patch({ seed }, 'seed'), 1)}
-      {select('Matching', match, ['Spatial', 'Random', 'Index'], (match) => patch({ match }))}
+      {!simple && (
+        <>
+          <p>
+            Open Motion from a Studio source to capture it. Earlier captures stay available in both lists.
+          </p>
+          {number(
+            'Particles',
+            count,
+            100,
+            500000,
+            (count) => patch({ count: Math.round(count) }, 'count'),
+            100,
+          )}
+          {number('Seed', seed, 1, 99999, (seed) => patch({ seed }, 'seed'), 1)}
+          {select('Matching', match, ['Spatial', 'Random', 'Index'], (match) => patch({ match }))}
+        </>
+      )}
       <h3>Motion presets</h3>
       <div className="mo-library">
         {recipes.map((name, i) => (
@@ -581,6 +612,12 @@ export default function Motion({
       )}
       {tab === 'Timing' && (
         <>
+          {simple && (
+            <>
+              <h3>{p.name}</h3>
+              {number('Intensity', clip.strength, 0, 3, (strength) => edit({ strength }, 'strength'))}
+            </>
+          )}
           {number('Duration · s', p.duration, 1, 120, (duration) => {
             const factor = duration / p.duration
             patch({
@@ -610,20 +647,25 @@ export default function Motion({
               {number('To', p.to, p.from + 0.1, p.duration, (to) => patch({ to }))}
             </>
           )}
-          {select('FPS', String(p.fps), ['24', '30', '60'], (v) => patch({ fps: +v }))}
+          {!simple && select('FPS', String(p.fps), ['24', '30', '60'], (v) => patch({ fps: +v }))}
           {select('Speed', String(p.speed), ['0.25', '0.5', '0.75', '1', '1.5', '2'], (v) =>
             patch({ speed: +v }),
           )}
-          {toggle('Snap to frames', p.snap, (snap) => patch({ snap }))}
-          <button
-            onClick={() => {
-              patch({ tracks: [{ ...track('Transform'), end: p.duration }] })
-              choose(0)
-              seek(0)
-            }}
-          >
-            Reset tracks
-          </button>
+          {simple && !s.enabled && select('Direction', direction, ['Forward', 'Reverse'], direct)}
+          {!simple && (
+            <>
+              {toggle('Snap to frames', p.snap, (snap) => patch({ snap }))}
+              <button
+                onClick={() => {
+                  patch({ tracks: [{ ...track('Transform'), end: p.duration }] })
+                  choose(0)
+                  seek(0)
+                }}
+              >
+                Reset tracks
+              </button>
+            </>
+          )}
         </>
       )}
     </>
@@ -650,19 +692,40 @@ export default function Motion({
       {active && (
         <div
           style={{ '--inspector': width + 'px' } as CSSProperties}
-          className={'mo-grid' + (focus ? ' mo-focus' : '') + (fold ? ' mo-fold' : '')}
+          className={
+            'mo-grid' +
+            (focus ? ' mo-focus' : '') +
+            (fold || simple ? ' mo-fold' : '') +
+            (simple ? ' simple' : '') +
+            (tall ? ' tall' : '')
+          }
         >
           <header>
             <button onClick={close}>← Studio</button>
             <strong>Motion</strong>
             <span>{p.name}</span>
+            <div className="mo-level">
+              {['Simple', 'Advanced'].map((level, i) => (
+                <button
+                  key={level}
+                  aria-pressed={simple === (i === 0)}
+                  onClick={() => {
+                    setSimple(!i)
+                    setTab(i ? 'Effects' : 'Timing')
+                    expand(false)
+                  }}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
             <button aria-label="Undo motion" disabled={!history.canUndo} onClick={history.undo}>
               <Undo2 />
             </button>
             <button aria-label="Redo motion" disabled={!history.canRedo} onClick={history.redo}>
               <Redo2 />
             </button>
-            <ExportButton disabled={!!status} getInput={() => stage.current!.snapshot()} />
+            <ExportButton workspace="Motion" disabled={!!status} getInput={() => stage.current!.snapshot()} />
             <ThemeButton {...theme} />
           </header>
           <aside className="mo-left">{sources}</aside>
@@ -755,23 +818,44 @@ export default function Motion({
               onChange={(e) => setWidth(+e.target.value)}
             />
             <nav>
-              {modes.map((name) => (
+              {(simple ? ['Sources', 'Timing'] : modes).map((name) => (
                 <button
                   key={name}
                   aria-pressed={tab === name}
-                  onClick={() => setTab(tab === name ? '' : name)}
+                  onClick={() => {
+                    setTab(tab === name ? '' : name)
+                    expand(false)
+                  }}
                 >
-                  {name}
+                  {simple && name === 'Sources' ? 'Presets & sources' : name}
                 </button>
               ))}
             </nav>
-            {tab && <div className="mo-fields">{properties}</div>}
+            {tab && (
+              <div className="mo-fields" key={tab} data-panel={tab}>
+                <div className="mo-handle">
+                  <button onClick={() => expand(!tall)}>{tall ? 'Reduce panel' : 'Expand panel'}</button>
+                  <button onClick={() => setTab('')}>Close</button>
+                </div>
+                {properties}
+              </div>
+            )}
           </aside>
           <footer>
             <div className="mo-bar">
-              <button aria-label="Collapse timeline" onClick={() => setFold(!fold)}>
-                {fold ? '▴' : '▾'}
-              </button>
+              {!simple && (
+                <button
+                  aria-label="Collapse timeline"
+                  onClick={() => {
+                    if (tab && matchMedia('(max-width:1000px),(max-height:500px)').matches) {
+                      setTab('')
+                      setFold(false)
+                    } else setFold(!fold)
+                  }}
+                >
+                  {fold ? '▴' : '▾'}
+                </button>
+              )}
               {!s.enabled ? (
                 <>
                   <button aria-label="Beginning" onClick={() => seek(0)}>
@@ -792,7 +876,7 @@ export default function Motion({
                     onClick={() => {
                       const engine = stage.current!
                       if (engine.playing) seek(engine.time)
-                      else engine.play(1)
+                      else engine.play(simple && direction === 'Reverse' ? -1 : 1)
                     }}
                   >
                     {reading.playing ? <Pause /> : <Play />}
@@ -825,19 +909,35 @@ export default function Motion({
               <output>
                 {time.toFixed(3)} / {p.duration.toFixed(2)} s
               </output>
-              <button
-                onClick={() => {
-                  add({ ...track('Horizontal Wave'), end: p.duration })
-                  setTab('Effects')
-                }}
-              >
-                ＋ Track
-              </button>
-              <button onClick={() => setZoom(Math.max(1, zoom - 1))}>−</button>
-              <span>{zoom}×</span>
-              <button onClick={() => setZoom(Math.min(10, zoom + 1))}>＋</button>
+              {simple ? (
+                !s.enabled && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={p.duration}
+                    step={1 / p.fps}
+                    value={time}
+                    aria-label="Seek"
+                    onChange={(e) => seek(+e.target.value)}
+                  />
+                )
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      add({ ...track('Horizontal Wave'), end: p.duration })
+                      setTab('Effects')
+                    }}
+                  >
+                    ＋ Track
+                  </button>
+                  <button onClick={() => setZoom(Math.max(1, zoom - 1))}>−</button>
+                  <span>{zoom}×</span>
+                  <button onClick={() => setZoom(Math.min(10, zoom + 1))}>＋</button>
+                </>
+              )}
             </div>
-            {!fold && (
+            {!fold && !simple && (
               <div className="mo-timeline">
                 <div
                   style={

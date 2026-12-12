@@ -364,3 +364,272 @@
     font-size: 11px;
   }
 }
+.mo-grid {
+  grid-template-rows: 64px minmax(0, 1fr) min(26dvh, 232px);
+}
+.mo-grid.mo-fold {
+  grid-template-rows: 64px minmax(0, 1fr) 64px;
+}
+.mo-grid > header,
+.mo-grid > footer {
+  min-width: 0;
+  gap: 6px;
+}
+.mo-level {
+  display: flex;
+  padding: 3px;
+  background: var(--bg);
+  border-radius: 9px;
+  margin-inline-end: 10px;
+}
+.mo-level button,
+.mo-bar button:not(.mo-play),
+.motion nav button,
+.motion header button:not(.export-open) {
+  background: transparent;
+  border-color: transparent;
+  white-space: nowrap;
+}
+.mo-level button[aria-pressed='true'],
+.motion nav button[aria-pressed='true'] {
+  background: var(--raised);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.mo-grid .mo-library button {
+  text-align: start;
+  padding: 4px 4px 9px;
+  font-size: 12px;
+  background: var(--bg);
+}
+.mo-right,
+.mo-left {
+  border-inline: 1px solid var(--border);
+}
+.mo-fields h3,
+.mo-left h3 {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.mo-fields label,
+.mo-left label {
+  margin: 14px 0;
+}
+.mo-grid.simple .mo-bar {
+  height: 100%;
+  justify-content: center;
+}
+.mo-grid.simple .mo-bar output {
+  margin: 0 10px;
+}
+.mo-bar input {
+  width: 36%;
+}
+.mo-grid.simple
+  :is([aria-label='Previous frame'], [aria-label='Next frame'], [aria-label='Stop'], [aria-label='Restart']) {
+  display: none;
+}
+.mo-handle {
+  display: none;
+}
+.motion .mo-play {
+  border-radius: 50%;
+  height: 40px;
+  min-width: 40px;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 1000px), (max-height: 500px) {
+  .motion .mo-grid {
+    grid-template-columns: 100%;
+    grid-template-rows: 52px minmax(0, 1fr) min(21dvh, 155px) auto;
+  }
+  .motion .mo-fold {
+    grid-template-rows: 52px minmax(0, 1fr) 52px auto;
+  }
+  .motion .mo-left,
+  .motion .mo-resize,
+  .motion header span,
+  .motion header strong {
+    display: none;
+  }
+  .motion .mo-right {
+    grid-row: 4;
+    padding: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    overflow: visible;
+    position: relative;
+  }
+  .mo-right nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding: 4px;
+    justify-content: safe center;
+    border-top: 1px solid var(--border);
+  }
+  .motion button,
+  .motion select,
+  .motion input:not([type='range']) {
+    min-height: 42px;
+  }
+  .mo-right nav button {
+    flex: none;
+    min-width: 64px;
+  }
+  .motion .mo-fields {
+    height: min(32dvh, 320px);
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 16px 24px;
+    border-radius: 16px 16px 0 0;
+    background: var(--surface);
+    border-top: 1px solid var(--strong-border);
+  }
+  .motion .tall .mo-fields,
+  .motion .mo-grid:not(.mo-fold) .mo-fields {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    z-index: 3;
+    box-shadow: 0 -16px 48px #0004;
+  }
+  .motion .tall .mo-fields {
+    height: 64dvh;
+  }
+  .mo-handle {
+    display: flex;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+    padding: 4px 0;
+  }
+  .mo-grid > header {
+    overflow: auto;
+    padding: 0 5px;
+    gap: 2px;
+  }
+  .mo-level {
+    margin-inline: auto;
+  }
+  .mo-grid header button,
+  .mo-grid .mo-bar button {
+    padding-inline: 7px;
+  }
+  .mo-grid .mo-bar {
+    height: 51px;
+    gap: 2px;
+  }
+  .mo-grid.simple .mo-bar input {
+    flex: 1;
+    min-width: 50px;
+  }
+  .mo-grid.simple .mo-bar output {
+    font-size: 10px;
+    margin: 0;
+  }
+  .mo-grid .mo-library {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mo-grid .mo-read {
+    font-size: 10px;
+    bottom: 5px;
+  }
+  .motion .mo-focus .mo-center {
+    z-index: 8;
+  }
+}
+@media (max-height: 540px) {
+  .motion .mo-grid .mo-fields {
+    position: absolute;
+    bottom: 100%;
+    width: 100%;
+    z-index: 3;
+    height: 49dvh;
+  }
+  .motion .mo-grid.tall .mo-fields {
+    height: 69dvh;
+  }
+  .motion .mo-grid:not(.mo-fold) {
+    grid-template-rows: 48px minmax(0, 1fr) 104px auto;
+  }
+}
+@media (max-width: 410px) {
+  .motion header button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .motion header .theme-toggle {
+    order: 9;
+  }
+  .mo-grid header .export-open {
+    order: -1;
+  }
+}
+@media (max-width: 1000px), (max-height: 500px) {
+  .motion .mo-grid:not(.mo-fold) .mo-fields {
+    position: static;
+    height: min(28dvh, 275px);
+  }
+  .motion .mo-grid.tall .mo-fields {
+    position: absolute;
+    height: 64dvh;
+  }
+  .motion .mo-grid:not(.mo-fold):has(.mo-fields) {
+    grid-template-rows: 52px minmax(0, 1fr) 52px auto;
+  }
+  .motion .mo-grid:not(.mo-fold):has(.mo-fields) .mo-timeline {
+    display: none;
+  }
+  .motion .mo-grid:has(.mo-fields) .mo-bar {
+    z-index: 1;
+  }
+}
+@media (max-height: 540px) {
+  .motion .mo-grid:not(.mo-fold) .mo-fields {
+    position: absolute;
+    height: 52dvh;
+  }
+}
+.motion .mo-grid header .export-open span {
+  color: inherit;
+}
+@media (max-width: 480px) {
+  .motion .mo-grid header .export-open {
+    order: 0;
+  }
+  .motion .mo-grid header > button:first-child {
+    order: -1;
+  }
+  .motion .mo-grid header .mo-level {
+    margin-inline: auto;
+  }
+  .motion .mo-grid header button {
+    min-width: 32px;
+  }
+  .motion .mo-grid header .export-open {
+    min-width: 38px;
+  }
+  .motion .mo-grid header button[aria-label^='Undo'],
+  .motion .mo-grid header button[aria-label^='Redo'] {
+    display: grid;
+    place-items: center;
+  }
+}
+@media (max-width: 365px) {
+  .mo-grid header .mo-level button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .mo-grid > header {
+    gap: 0;
+    padding-inline: 1px;
+  }
+  .mo-grid > header button {
+    padding-inline: 3px;
+  }
+}
