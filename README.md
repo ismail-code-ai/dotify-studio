@@ -75,3 +75,23 @@ Use up to 360 Unicode code points across eight lines. Oversized compositions fit
 | Patterns | Dot grid, Radial pattern, Concentric circles, Spiral galaxy pattern, Wave grid, Checkerboard, Noise field |
 
 Generated sources share Classic Halftone, Ordered Dithering, Floyd–Steinberg Dithering, Stippling, Pixel Dots, Edge Particles and RGB Particles. RGB takes its color from the source, so a white text or shape mask has neutral RGB. The foreground picker controls color in the other compatible modes. Logos can retain their imported colors through Original color.
+
+## Phase 04 3D workspace
+
+Open **Sources → 3D** or go to `/studio?space=3d`. Start with a procedural source, select a visual preset or drop a local model. Select **Original**, **Particles**, **Wireframe**, **Compare** or **Transparent** to choose how to inspect the scene. Compare shares one camera across both panes. Drag to orbit, scroll or pinch to zoom, and use two fingers or right-drag to pan. Camera presets, fit, reset, zoom and fullscreen are also available as buttons. On mobile, use the Sources, Styles and Adjustments sheets.
+
+| Geometry family | Editable sources |
+| --- | --- |
+| Basic | Sphere, Cube, Torus, Cone, Cylinder, Pyramid, Icosahedron, Octahedron |
+| Mathematical | Torus knot, Möbius strip, Helix, Double helix, Fibonacci sphere, Superellipsoid, Parametric wave surface, Three-dimensional spiral |
+| Creative | Spiral galaxy, Saturn-inspired planet, Orbital system, Particle heart, Abstract sculpture, Twisted ribbon, Particle tunnel, Organic blob |
+
+The importer supports static GLB and self-contained glTF 2.0 triangle and point models, ASCII OBJ meshes, ASCII and binary STL, and ASCII or binary PLY triangle, quad and point data. Nested transforms, vertex colors and supported base material colors are retained. Import is limited to 12 MiB, 64 parts, 220,000 vertices, 220,000 triangles and a 48 MiB decoded geometry budget. OBJ and STL use tighter triangle limits because they expand vertices. External dependencies, texture maps, material libraries, compressed or animated glTF, skins and morph targets are rejected or unsupported. PLY point clouds use vertex sampling.
+
+Use **Particles** to select a sampling method, density, seed, surface offset or shell thickness. Surface selection is area-weighted. Volume supports one closed, consistently wound convex mesh within a practical verification budget. Other shapes show an explanatory surface fallback. **Appearance** and **Colors** edit mark size, softness, six mark shapes, fog, blending and eight color modes. **Quality** provides manual profiles, with a measured-in-use Auto option and conservative limits in Canvas fallback.
+
+Use **Make 2.5D from source** in the 2D editor to bring a prepared image, text, logo or shape into the spatial workspace. Choose luminance displacement, relief, extrusion or layered depth, then adjust depth, edge emphasis and surface density. Relief derives from flat source data.
+
+WebGL 2 is needed for full effects and shaded originals. If it is unavailable or lost, a Canvas preview projects the current 3D coordinates with a smaller draw budget and wireframe originals. Edits are preserved and the viewport returns to WebGL when the context is restored. Local 2D workflows stay available.
+
+The four bundled models are original CC0 geometry and regenerate with `node scripts/generate-3d-models.mjs`. Three.js is pinned to 0.183.0 under MIT. See the [model license](public/models/LICENSE.txt) and [Three.js license](public/licenses/Three.js.txt).

@@ -5,7 +5,7 @@
 | 01 | feat/phase-01-foundation | Design system, landing page, editor shell, responsive themes, procedural Canvas preview, and verification |
 | 02 | feat/phase-02-image-engine | Safe local decoding, luminance sampling, seven image modes, live controls, and source comparison |
 | 03 | feat/phase-03-typography-shapes | Text rasterization, full shape library, history, and project settings |
-| 04 | feat/phase-04-3d-engine | Validated local model import, surface sampling, Three.js point clouds, and camera tools |
+| 04 | feat/phase-04-3d-particle-engine | Local model import, 24 procedural geometries, 2.5D relief, spatial sampling, interactive viewport, and fallback |
 | 05 | feat/phase-05-motion-system | Motion presets, playhead controls, and deterministic reversible scroll effects |
 | 06 | feat/phase-06-export-system | Validated media, vector, point-cloud, and independent developer exports |
 | 07 | feat/phase-07-product-experience | Expanded gallery and docs, localization, accessibility, and local projects |
@@ -22,3 +22,7 @@ Branch `feat/phase-02-5-experience-overhaul` builds on Phase 02 and adds the con
 ## Phase 03 delivery scope
 
 Phase 03 adds local multilingual text rasterization, 28 two-dimensional shape and pattern sources, a safe PNG/SVG logo workflow, 16 editable visual presets and landing gallery links. It extends the shared worker-backed editor and keeps the later model, motion and export phases separately gated.
+
+## Phase 04 delivery scope
+
+Phase 04 adds an opt-in spatial workspace with original, particle, wireframe and synchronized comparison views, editable 3D studies and secure static model import. A 2D source can feed an explicitly labeled 2.5D displacement or extrusion. Spatial buffers retain seed and source metadata for future phases. Motion, timelines and exports keep their existing phase gates.

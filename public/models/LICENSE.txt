@@ -1,0 +1,9 @@
+DOTIFY STUDIO original bundled models
+
+Gallery arch (GLB and embedded glTF), geometric concept vehicle (OBJ),
+geometric bust point cloud (PLY), and stacked geometric sculpture (STL)
+are original procedural artwork created for this project.
+
+These models are dedicated to the public domain under CC0 1.0 Universal.
+License text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Generation source: scripts/generate-3d-models.mjs

@@ -28,7 +28,7 @@ import {
   Redo2,
   SwatchBook,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Brand } from '../components/Brand'
 import { ThemeButton } from '../components/Chrome'
@@ -43,6 +43,8 @@ import type { Preset } from '../presets/procedural'
 import { InspectorResize } from './InspectorResize'
 import { SheetHandle } from './SheetHandle'
 import { useHistory } from '../hooks/useHistory'
+
+const ThreeStudio = lazy(() => import('./three/ThreeStudio'))
 
 type Controls = Omit<View, 'scene' | 'pointerX' | 'pointerY'>
 const sourceKinds = ['Images', 'Text', 'Shapes', 'Logos', 'Procedural sources'] as const
@@ -102,6 +104,16 @@ const printCount = new Intl.NumberFormat('en-US')
 
 export default function Studio(props: ThemeProps) {
   const initial = initialPreset()
+  const [spatial, setSpatial] = useState(() => new URLSearchParams(location.search).get('space') === '3d')
+  const [hasSpatial, setHasSpatial] = useState(spatial)
+  const [reliefPixels, setReliefPixels] = useState<ImageData>()
+  const threeReturn = useRef<HTMLButtonElement>(null)
+  const enterSpatial = (pixels?: ImageData) => {
+    setReliefPixels(pixels)
+    setHasSpatial(true)
+    setSpatial(true)
+  }
+
   const [creative] = useState(() => findCreative(new URLSearchParams(window.location.search).get('creative')))
   const [sourceKind, setSourceKind] = useState<SourceKind>(
     creative?.source.kind === 'text' ? 'Text' : creative ? 'Shapes' : 'Images',
@@ -193,7 +205,7 @@ export default function Studio(props: ThemeProps) {
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
       if (
-        event.defaultPrevented ||
+        spatial || event.defaultPrevented ||
         (event.target as HTMLElement).matches('textarea,input:not([type=range]),[contenteditable=true]')
       )
         return
@@ -218,8 +230,11 @@ export default function Studio(props: ThemeProps) {
   }, [expanded])
 
   return (
+    <>
     <div
       className="studio"
+      hidden={spatial}
+      style={spatial ? { display: 'none' } : undefined}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault()
@@ -285,7 +300,7 @@ export default function Studio(props: ThemeProps) {
 
       <main
         style={{ '--inspector-width': inspectorWidth + 'px' } as CSSProperties}
-        id="main-content"
+        id={spatial ? undefined : "main-content"}
         className="workspace"
         data-panel={panel}
         data-tall={tallSheet}
@@ -304,10 +319,14 @@ export default function Studio(props: ThemeProps) {
                 {kind}
               </button>
             ))}
+            <button ref={threeReturn} onClick={() => enterSpatial()}>3D</button>
           </div>
           {(sourceKind === 'Images' || sourceKind === 'Logos') && (
             <ImageInput tools={tools} open={open} logo={sourceKind === 'Logos'} />
           )}
+          {tools.source && <div className="image-input">
+            <button className="source-button" onClick={() => enterSpatial(tools.result?.prepared ?? tools.source?.pixels)}>Make 2.5D from source</button>
+          </div>}
           {generated && (sourceKind === 'Text' || sourceKind === 'Shapes') && (
             <>
               <div className="creative-source-title">Edit the source in Adjustments or choose a style.</div>
@@ -583,5 +602,12 @@ export default function Studio(props: ThemeProps) {
         )}
       </dialog>
     </div>
+    {hasSpatial && <Suspense fallback={<main id="main-content" className="route-loading">Opening the 3D workspace…</main>}>
+      <ThreeStudio {...props} active={spatial} sourcePixels={reliefPixels} onBack={() => {
+        setSpatial(false)
+        requestAnimationFrame(() => threeReturn.current?.focus())
+      }}/>
+    </Suspense>}
+    </>
   )
 }
