@@ -26,6 +26,8 @@ npm run test:e2e
 
 ## Static hosting
 
+Production runs on Vercel Hobby at [dotify-studio.vercel.app](https://dotify-studio.vercel.app/). Vercel tracks the GitHub repository `ismail-code-ai/dotify-studio` with `main` as the production branch. The route rewrites in `vercel.json` support direct links to the Studio, preset gallery and guide.
+
 Build with `npm run build` and serve `dist/`. Configure static hosting to serve `index.html` for application routes while serving real assets directly. The build targets a site root. No server processing is required.
 
 See [MASTER-PLAN.md](MASTER-PLAN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md), and [PROGRESS.md](PROGRESS.md).
