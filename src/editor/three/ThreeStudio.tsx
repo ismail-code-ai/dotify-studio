@@ -1,3 +1,4 @@
+import { ExportButton } from '../../export/Button'
 import {openMotion} from '../../motion/entry'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
@@ -630,6 +631,16 @@ export default function ThreeStudio({
           >
             <Redo2 size={18} />
           </button>
+          <ExportButton
+            disabled={!canRender}
+            getInput={() => ({
+              kind: 'Spatial',
+              cloud: cloud!,
+              ...viewport.current!.exportCamera(),
+              appearance: state.appearance,
+              metadata: state,
+            })}
+          />
           <ThemeButton {...theme} />
         </div>
       </header>
@@ -647,7 +658,9 @@ export default function ThreeStudio({
         >
           {handle}
           <h2>3D Sources</h2>
-          <button className="source-button" disabled={!canRender} onClick={()=>openMotion(cloud)}>Motion Studio ↗</button>
+          <button className="source-button" disabled={!canRender} onClick={() => openMotion(cloud)}>
+            Motion Studio ↗
+          </button>
           <div className="three-source-tabs" role="group" aria-label="3D source type">
             {(['Procedural', 'Imported model', '2.5D relief'] as const).map((kind) => (
               <button aria-pressed={kind === currentSource} key={kind} onClick={() => changeSource(kind)}>

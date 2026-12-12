@@ -282,3 +282,12 @@ svg { flex: none; }
   .site-header .header-cta { display: none; }
   .specimen-caption-note { display: none; }
 }
+
+.studio-actions .export-open,.mo-grid header .export-open {
+  display:flex; align-items:center; justify-content:center; gap:7px; background:var(--accent);color:#17100c;border:0;border-radius:8px;padding:0 14px;height:38px;font:600 13px Inter,sans-serif;cursor:pointer;
+}
+.export-open:disabled {opacity:.5}
+@media(max-width:700px){
+  .studio-actions .export-open,.mo-grid header .export-open{padding:0;width:38px;flex:none}
+  .export-open span,.studio-brand .brand span{display:none}
+}

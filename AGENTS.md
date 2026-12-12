@@ -21,3 +21,7 @@ Keep the 3D renderer and sampling worker behind the spatial entry point. Validat
 ## Phase 05 Motion
 
 Keep Motion behind its dynamic import. Evaluate effects from immutable source data and absolute clip time. Preserve the native isolated scroll area, explicit playback, keyboard alternatives and shared WebGL/Canvas evaluation. Keep capture buffers outside history. Run both browser projects and check actual pixels and recovery before merging. Phase 06 requires separate approval.
+
+## Phase 06 exports
+
+Keep format adapters and bundled player code lazy. Render from immutable samples at explicit timeline times. Never upload project data or interpolate imported text into executable markup. Preserve the sandbox on preview documents, the project parser budgets and the browser codec checks. Run both browser projects and verify decoded samples with `python3 docs/qa/phase-06/verify.py` (Pillow and ffprobe). Install and build generated developer ZIPs in isolated directories before release. Physical Safari still requires a device pass. Phase 07 requires separate owner approval.

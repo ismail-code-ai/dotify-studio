@@ -289,3 +289,14 @@
 }
 #motion-studies picture{display:contents}
 @media(min-width:1000px){#motion-studies .studies{grid-template-columns:repeat(5,1fr)}}
+
+.export-study {display:flex;align-items:center;gap:5%;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.export-study img {width:38%;background:#080808}
+.export-study div {padding:22px;max-width:540px}
+.export-study h3 {font:600 25px/1.15 var(--display)}
+.export-study p {color:var(--muted);margin:14px 0}
+.export-study a {margin:0 6px 6px 0}
+@media(max-width:700px){
+  .export-study {display:block}
+  .export-study img {width:100%;max-height:270px;object-fit:contain}
+}

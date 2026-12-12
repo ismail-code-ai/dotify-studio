@@ -1,0 +1,237 @@
+.ex {
+  width: min(1080px, 95vw);
+  height: min(820px, 94dvh);
+  max-height: none;
+  max-width: none;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--strong-border);
+  border-radius: 18px;
+  padding: 0;
+  font:
+    13px/1.5 Inter,
+    sans-serif;
+}
+.ex::backdrop {
+  background: #000a;
+}
+.ex form {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.ex header,
+.ex footer,
+.ex nav,
+.ex label,
+.ex-pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ex header,
+.ex footer,
+.ex form > nav {
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.ex header span,
+.ex footer span {
+  flex: 1;
+  color: var(--accent-text);
+  font: 12px/1.4 var(--mono);
+}
+.ex h2 {
+  font: 600 24px var(--display);
+  margin: 0 8px 0 0;
+}
+.ex footer {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+}
+.ex button,
+.ex select,
+.ex input {
+  font: inherit;
+  border: 1px solid var(--strong-border);
+  background: var(--raised);
+  color: inherit;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  min-height: 38px;
+}
+.ex button {
+  white-space: nowrap;
+}
+.ex button:hover,
+.ex button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.ex .ex-go,
+.ex .ex-go:hover {
+  background: var(--accent);
+  color: #170d06;
+  font-weight: 650;
+  padding-inline: 24px;
+}
+.ex button:disabled {
+  opacity: 0.5;
+}
+.ex main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+.ex section,
+.ex fieldset {
+  padding: 22px;
+  overflow: auto;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ex section {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+.ex-preview {
+  background: repeating-conic-gradient(#303030 0 25%, #222 0 50%) 0/24px 24px;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ex canvas {
+  max-width: 100%;
+  max-height: 48dvh;
+}
+.ex iframe {
+  border: 0;
+  width: 100%;
+  height: 38dvh;
+}
+.ex p {
+  color: var(--muted);
+  margin: 14px 0;
+  line-height: 1.65;
+}
+.ex nav {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ex fieldset nav {
+  flex-wrap: wrap;
+}
+.ex label {
+  justify-content: space-between;
+  padding: 5px 0;
+  flex: 1;
+  min-width: 0;
+}
+.ex input,
+.ex select {
+  width: 56%;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.ex input[type='checkbox'] {
+  width: 20px;
+}
+.ex input[type='color'] {
+  padding: 3px;
+}
+.ex details {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+.ex summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--accent-text);
+}
+.ex .ex-import {
+  flex-direction: column;
+  align-items: start;
+}
+.ex-import input {
+  width: 100%;
+}
+.ex pre {
+  font: 12px/1.6 var(--mono);
+  overflow: auto;
+  max-height: 220px;
+}
+.ex pre b {
+  color: var(--accent-text);
+}
+.ex progress {
+  width: 80px;
+  accent-color: var(--accent);
+}
+@media (max-width: 760px) {
+  .ex {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .ex main {
+    display: block;
+    overflow: auto;
+  }
+  .ex section,
+  .ex fieldset,
+  .ex header,
+  .ex footer,
+  .ex form > nav {
+    padding: 10px 14px;
+  }
+  .ex section,
+  .ex fieldset {
+    overflow: visible;
+  }
+  .ex-preview {
+    min-height: 120px;
+  }
+  .ex canvas {
+    max-height: 23dvh;
+  }
+  .ex p {
+    margin: 8px 0;
+  }
+  .ex footer {
+    flex-wrap: wrap;
+  }
+  .ex footer span:not(:empty) {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .ex footer label {
+    flex-direction: column;
+  }
+  .ex button,
+  .ex input,
+  .ex select {
+    min-height: 44px;
+    padding: 7px 9px;
+  }
+  .ex input,
+  .ex select {
+    font-size: 16px;
+  }
+  .ex .ex-go {
+    padding-inline: 14px;
+    margin-left: auto;
+  }
+  .ex-pair label {
+    flex-direction: column;
+    align-items: start;
+  }
+  .ex-pair input {
+    width: 100%;
+  }
+}

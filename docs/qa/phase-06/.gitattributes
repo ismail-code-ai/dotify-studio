@@ -1,0 +1,3 @@
+# Unmodified outputs from the browser, including bundled dependency sources.
+sample.* -diff linguist-generated=true
+scene.dotify -diff linguist-generated=true

@@ -29,7 +29,7 @@ function project(point: Point, cosY: number, sinY: number, cosP: number, sinP: n
   return { x, y: point.y * cosP - z * sinP, z: point.y * sinP + z * cosP }
 }
 
-export function paintParticles(ctx: CanvasRenderingContext2D, width: number, height: number, points: Point[], view: View, pixelRatio = 1) {
+export function paintParticles(ctx: CanvasRenderingContext2D, width: number, height: number, points: Point[], view: View, pixelRatio = 1, capture?: (x:number,y:number,r:number,color:string,alpha:number)=>void) {
   ctx.fillStyle = view.background
   ctx.fillRect(0, 0, width, height)
 
@@ -61,6 +61,10 @@ export function paintParticles(ctx: CanvasRenderingContext2D, width: number, hei
 
     ctx.fillStyle = point.kind === 'accent' ? '#ff641e' : view.tint
     ctx.globalAlpha = Math.min(1, Math.max(0.035, point.light + (sphere ? Math.max(0, 0.19 - p.z * 0.28) : 0) + (point.kind === 'accent' ? 0.15 : 0)) * (0.74 + point.grain * 0.34) * view.opacity)
+    if (capture) {
+      capture(x, y, radius, ctx.fillStyle, ctx.globalAlpha)
+      continue
+    }
     if (view.shape === 'square') {
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
     } else if (view.shape === 'cross') {

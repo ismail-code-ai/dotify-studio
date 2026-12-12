@@ -209,7 +209,7 @@ export function useImageTools(
           compact: source.compact,
           settings,
           preparation,
-          collectMarks: !!generated || !!settings.logo,
+          collectMarks: true,
         })
       } catch {
         fail()

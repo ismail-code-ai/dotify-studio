@@ -25,6 +25,12 @@ export class ViewportEngine {
   private readonly modelObject = new T.Group()
   private readonly grid = new T.GridHelper(3.6, 12, 0x766b81, 0x473f52)
   private readonly axes = new T.AxesHelper(0.67)
+  exportCamera() {
+    this.camera.updateMatrixWorld()
+    this.content.updateMatrixWorld(true)
+    const matrix = new T.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse).multiply(this.content.matrixWorld)
+    return { matrix: matrix.toArray(), aspect: this.host.clientWidth / Math.max(1, this.host.clientHeight) }
+  }
   private camera: Camera = makeCamera(false)
   private controls: OrbitControls
   private readonly observer: ResizeObserver

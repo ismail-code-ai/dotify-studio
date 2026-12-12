@@ -71,6 +71,10 @@ void main(){rgb=tint;vec3 pos=position*(1.+pulse);vec4 eye=modelViewMatrix*vec4(
     this.resize = new ResizeObserver(this.wake)
     this.resize.observe(cpu.parentElement!)
   }
+  snapshot() {
+    this.playing = false
+    return { kind: 'Motion' as const, project: this.p, time: this.time, a: this.data!.a, b: this.data!.b }
+  }
   get fallback() {
     return this.failed || !this.renderer
   }
@@ -253,7 +257,9 @@ void main(){rgb=tint;vec3 pos=position*(1.+pulse);vec4 eye=modelViewMatrix*vec4(
     this.mesh.updateMatrixWorld()
     const count = this.fallback ? Math.min(5000, this.limit) : this.limit
     const pulse =
-      !this.fallback && frame.layers.length === 1 && frame.layers[0]?.id === 19 && !this.pointer.weight ? frame.layers.shift() : undefined
+      !this.fallback && frame.layers.length === 1 && frame.layers[0]?.id === 19 && !this.pointer.weight
+        ? frame.layers.shift()
+        : undefined
     const reusable =
       !frame.layers.length && !v.Morph && !this.pointer.weight && v.Color === parseInt(p.tint.slice(1), 16)
     const cached = this.cache && reusable

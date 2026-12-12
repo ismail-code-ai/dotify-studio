@@ -1,3 +1,4 @@
+import { ExportButton } from '../export/Button'
 import {openMotion,type Capture} from '../motion/entry'
 import { CreativeControls, CreativeStyles, LogoControls } from './CreativeControls'
 import { defaultShape, defaultText } from '../engines/studioSources'
@@ -272,6 +273,27 @@ export default function Studio(props: ThemeProps) {
           <a href="/" className="icon-button studio-home" title="Back to home" aria-label="Back to home">
             <ArrowLeft size={17} />
           </a>
+          <ExportButton
+            disabled={image && (tools.pending || !tools.result?.marks?.length)}
+            getInput={() =>
+              image
+                ? {
+                    kind: 'Planar',
+                    marks: tools.result!.marks!,
+                    width: tools.result!.pixels.width,
+                    height: tools.result!.pixels.height,
+                    shape: tools.settings.shape,
+                    background: tools.settings.background,
+                    transparent: tools.settings.transparent,
+                    metadata: {
+                      settings: tools.settings,
+                      generated: tools.generated,
+                      preparation: tools.preparation,
+                    },
+                  }
+                : { kind: 'Procedural', preset, view }
+            }
+          />
           <ThemeButton {...props} />
           <button
             className="icon-button"
