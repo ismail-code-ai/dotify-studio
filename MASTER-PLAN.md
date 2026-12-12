@@ -45,4 +45,4 @@ The review branch builds on Phase 06 merge 2c9deec. It includes the interactive 
 
 ### Phase 07.1 · Cinematic scroll review
 
-Corrective homepage milestone within Phase 07 and PR #6. Replace autoplay with reversible scroll, verify shader output and provide browser evidence. Owner approval is required before merge. Phase 08 remains separate.
+Corrective homepage milestone within Phase 07 and PR #6. Replace autoplay with reversible scroll, verify shader output and provide browser evidence. The owner approved the visual redesign on 2026-12-12 at `cbcd667`. Phase 08 remains separate and has not started.

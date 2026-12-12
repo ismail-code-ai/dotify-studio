@@ -36,4 +36,4 @@ The Phase 07 branch may be pushed for automatic preview. Require explicit owner 
 
 ### Phase 07.1 review
 
-Keep the homepage scroll position authoritative. Test reversal against both rendered pixels and browser screenshots, including a stop in WebKit. Store evidence in docs/qa/phase-07-1. Keep PR #6 open pending explicit visual approval.
+Keep the homepage scroll position authoritative. Test reversal against both rendered pixels and browser screenshots, including a stop in WebKit. Store evidence in docs/qa/phase-07-1. The owner approved the visual design of PR #6 at `cbcd667` on 2026-12-12. Preserve the approved composition. Phase 08 requires a separate request.

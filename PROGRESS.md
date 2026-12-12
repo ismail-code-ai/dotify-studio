@@ -259,3 +259,7 @@ Revised the homepage from `52e1dd3` on the existing Phase 07 branch. Removed tim
 Three paired Chromium software runs show 62 to zero median idle hero draws over 2.2 seconds and 44.25 to 33.35 ms median scroll-to-second-callback time. Homepage JS transfer increased. See [measurements, browser recordings and visual review](docs/qa/phase-07-1/README.md). Physical iPhone testing and owner approval remain pending. No production release or Phase 08 work.
 
 Lint, strict types, 140 unit tests, production build and sample decoding passed. The full Chromium and WebKit run passed 72 with two existing skips. The final focused browser rerun passed all 16 including the new visible-frame comparison.
+
+## Phase 07.1 · Owner approval and production release, 2026-12-12
+
+The owner approved the visual redesign and cinematic scroll homepage at `cbcd6679cac8cbf9fdd8818648aff1b72f561740`. This supersedes the earlier visual review status. PR #6 merged into main at `ae5e5fb3b0a0de02efb9161e8158c3649e22831d` without a file change relative to the approved head. Vercel automatically deployed that merge to https://dotify-studio.vercel.app. See [release verification and remaining Phase 08 checks](docs/qa/phase-07-1/README.md#release-verification). Phase 08 has not started.

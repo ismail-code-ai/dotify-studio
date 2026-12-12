@@ -1,6 +1,6 @@
 # Phase 07 visual review
 
-This is a review candidate based on the Phase 06 merge at `2c9deec`. The owner must approve the design before merge. In particular, the earlier mobile Motion layout was rejected. View the preview at phone size, open a composition, try each sheet height and review how much artwork is visible while editing.
+This is a review candidate based on the Phase 06 merge at `2c9deec`. The later [Phase 07.1 release record](../phase-07-1/README.md#release-verification) supersedes this historical approval checklist. In particular, the earlier mobile Motion layout was rejected. View the preview at phone size, open a composition, try each sheet height and review how much artwork is visible while editing.
 
 ## Browser evidence
 
