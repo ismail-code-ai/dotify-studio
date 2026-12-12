@@ -226,3 +226,17 @@ The Phase 04 orbit script used three runs per count at 1440 × 1000 on Chromium 
 ESLint, strict TypeScript, the production build and 121 Vitest cases passed. Linux WebKit required workspace-local Debian libraries linked into its WPE bundle. The launcher bypassed the system cache preflight after verification of the libraries. Scroll timestamp assertions use six decimal places and the context-loss check retains the extension handle until restoration. The original browser cases include two Chromium-only checks.
 
 The final production-build browser run passed 52 cases in 3.3 minutes with two expected WebKit skips. Both projects verified pixel changes across the effect library, reverse scrolling, pointer or touch, playback, camera keys, source switching and context recovery. A separate Chromium smoke test opened the landing morph and paired a procedural Studio capture with a spatial capture in the same session. No new runtime dependencies were added. Runtime packages use MIT, ISC or OFL-1.1.
+
+## Phase 06 · Advanced export and developer integrations
+
+Based on accepted main d8d9888 from PR #4. Implemented the shared export dialog, local media and point writers, portable schema v1, generated website packages and a landing section with real PNG, GIF and GLB downloads. The [evidence directory](docs/qa/phase-06/README.md) includes screenshots, examples of every implemented format, independent validation instructions, measurements and a manual device checklist.
+
+The 4,000-point comparison at 2.16 s matched the visible bounds of the Studio render within one pixel. Hardware effects can differ. Chromium generated VP8 WebM and AVC MP4 at 24 FPS. Both decoded with 24 frames and 1.000 s duration. Linux WebKit with an iPhone profile advertised neither encoder. A PNG ZIP remains available. All five package ZIPs installed, built and rendered independently. The offline page ran from disk. GSAP held and reversed the same measured pixels.
+
+The initial JS entry grew from 78.43 to 78.74 kB gzip. Media, data and developer workers load on demand. Single-run 1080p PNG timings ranged from 219 to 1947 ms for 10k–500k sources. The 10k 4K sample took 333 ms. Large vector and text jobs can still stall the UI. Physical iPhone Safari testing is pending.
+
+**Open design issue.** The owner is dissatisfied with the mobile Motion Studio interface. Revisit it during final redesign and QA. Phase 06 preserves the current Motion layout. No Phase 07 work has started.
+
+### Verification
+
+ESLint, strict TypeScript, 137 Vitest cases and the production build passed. The browser suite has 62 cases across both projects. Two are Chromium-only and skip on WebKit. The two optional screenshot captures passed with DOTIFY_SCREENSHOTS enabled. Parallel runs experienced five-second Chromium image-preview timeouts, initially in three image workflows and subsequently in the gallery. The last broad run had 57 passes, four skips including the optional captures, and one gallery timeout. A single-worker follow-up covered the gallery, all export tests and the spatial presets on both browsers. The follow-up passed all 12 cases without widening any assertion timeout. All 60 applicable cases therefore passed across runs. The intermittent preview timing under CPU contention remains a QA risk.

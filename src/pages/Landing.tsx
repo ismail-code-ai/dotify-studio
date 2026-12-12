@@ -186,6 +186,25 @@ export default function Landing() {
           })}
         </div>
       </section>
+      <section className="site-width landing-section">
+        <header className="section-heading">
+          <h2>Take your particles with you.</h2>
+          <a className="button secondary" href="/studio?motion=6">Make an export ↗</a>
+        </header>
+        <div className="export-study">
+          <img loading="lazy" src="/studies/export/sample.png" alt="Transparent particle study between sphere and cube" />
+          <div>
+            <h3>From a single frame to a scrolling website</h3>
+            <p>Download transparent images, short animations and 3D point clouds. Bring your work to the web with standalone HTML, React components or a scroll-driven GSAP experience.</p>
+            <p>Try these files exported from the sphere-to-cube study.</p>
+            {['png', 'gif', 'glb'].map(ext => (
+              <a className="button secondary" key={ext} download href={'/studies/export/sample.' + ext}>
+                ↓ {ext.toUpperCase()}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="site-width landing-section workflow">
         <h2>From image to artwork.</h2>
         <ol>

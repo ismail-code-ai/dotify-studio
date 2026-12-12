@@ -34,3 +34,11 @@ The viewport has its own background color independent of the interface theme. Li
 ## Phase 05 motion workspace
 
 Motion uses the Studio palette and type with a black viewing surface, orange playhead and selected clips, slate inactive clips, and diamond key markers. Desktop places source pairs and previews to the left and contextual controls to the right. Compact layouts move sources to the tool strip. Toggle the active tab to collapse its sheet, or use the viewport expand control. Timeline zoom scrolls inside the bottom panel. Reduced motion selects a still image for the landing studies. Playback in the editor starts only on request.
+
+## Export workspace
+
+Use the orange download action on each Studio header. Keep its accessible name on compact screens. The modal places a checkerboard preview next to a settings column. Categories scroll horizontally, formats wrap and the primary action remains in the footer. At 760 px and below, the dialog takes the safe-area viewport, stacks the preview above controls and uses 44 px touch targets. Use the shared theme tokens, display headings and monospaced dimensions.
+
+Show the output dimensions and format limitations before work starts. Expose advanced controls progressively. Use a progress meter for frame jobs and an indeterminate state for single conversions. Cancel stops a job and leaves the scene available. Download appears only after generation. Label the isolated player as a Canvas reference. Display framework files as escaped text with lightweight highlighting.
+
+The owner flagged the mobile Motion Studio design as unsatisfactory. Carry this issue to final redesign and device QA. Export does not change the existing timeline layout.

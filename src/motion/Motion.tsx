@@ -1,3 +1,5 @@
+import type { Input } from '../export/scene'
+import { ExportButton } from '../export/Button'
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import {
   Pause,
@@ -127,9 +129,30 @@ export default function Motion({
     [fold, setFold] = useState(false),
     [zoom, setZoom] = useState(1)
   const [assets, setAssets] = useState<Record<string, Capture>>({})
+  const [restored, restore] = useState<Record<string, Extract<Input, { kind: 'Motion' }>>>({})
   const [status, setStatus] = useState(''),
     [reading, report] = useState({ time: 0, playing: false, fps: 0, backend: '', limit: 0 })
   const [keyIndex, setKey] = useState(0)
+  useEffect(() => {
+    if (!request) return
+    const load = (event: Event) => {
+      const scene = (event as CustomEvent<Extract<Input, { kind: 'Motion' }>>).detail
+      const count = Object.keys(assets).length
+      if (count > 6 || Object.keys(restored).length >= 2) {
+        setStatus('Session capture limit reached. Reopen Studio to edit this import.')
+        return
+      }
+      const a = 'Import ' + (count + 1),
+        b = 'Import ' + (count + 2)
+      setAssets((old) => ({ ...old, [a]: scene.a, [b]: scene.b }))
+      restore((old) => ({ ...old, [a]: scene }))
+      history.edit(() => ({ ...scene.project, a, b }))
+      choose(0)
+      setKey(0)
+    }
+    window.addEventListener('dotify-import-motion', load)
+    return () => window.removeEventListener('dotify-import-motion', load)
+  }, [assets, history, request, restored])
   const dialog = useRef<HTMLDialogElement>(null),
     gpu = useRef<HTMLCanvasElement>(null),
     cpu = useRef<HTMLCanvasElement>(null),
@@ -196,6 +219,19 @@ export default function Motion({
   const { a, b, count, seed, match } = p
   useEffect(() => {
     if (!active) return
+    const saved = restored[a]
+    if (
+      saved &&
+      assets[b] === saved.b &&
+      count === saved.project.count &&
+      seed === saved.project.seed &&
+      match === saved.project.match
+    ) {
+      stage.current?.setData(saved.a, saved.b)
+      stage.current?.seek(saved.time)
+      queueMicrotask(() => setStatus(''))
+      return
+    }
     const worker = new Worker(new URL('./source.worker.ts', import.meta.url), { type: 'module' })
     const resolve = (id: string) => assets[id] ?? (geometryCatalog[id] ? id : lettering(id))
     queueMicrotask(() => setStatus('Matching particles…'))
@@ -210,7 +246,7 @@ export default function Motion({
     worker.onerror = () => setStatus('Could not prepare sources. Choose another pair.')
     worker.postMessage({ a: resolve(a), b: resolve(b), count, seed, method: match })
     return () => worker.terminate()
-  }, [active, a, b, count, seed, match, assets])
+  }, [active, a, b, count, seed, match, assets, restored])
   function scrub() {
     const el = scroll.current!
     const ratio = (s.horizontal ? el.scrollLeft : el.scrollTop) / s.distance
@@ -626,6 +662,7 @@ export default function Motion({
             <button aria-label="Redo motion" disabled={!history.canRedo} onClick={history.redo}>
               <Redo2 />
             </button>
+            <ExportButton disabled={!!status} getInput={() => stage.current!.snapshot()} />
             <ThemeButton {...theme} />
           </header>
           <aside className="mo-left">{sources}</aside>

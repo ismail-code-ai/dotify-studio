@@ -30,3 +30,9 @@ Phase 04 adds an opt-in spatial workspace with original, particle, wireframe and
 ## Phase 05 delivery scope
 
 The Motion workspace adds a seekable particle timeline, editable keys, camera paths, live pointer interaction, isolated scroll preview and local source correspondence. The versioned project and evaluator are the boundary for future exports. Phase 06 remains gated.
+
+## Phase 06 · Local export and integration
+
+Export is available from the planar, spatial and Motion headers. The release covers stills, projected paths, time-sampled animation, conditional browser video, point data, portable sampled scenes and independent website packages. [QA and sample files](docs/qa/phase-06/README.md) document compatibility boundaries. The local library and dashboard remain out of scope.
+
+**Unresolved design issue for the final redesign and QA phase.** The owner is dissatisfied with Motion Studio on mobile. Revisit timeline density, panel navigation, touch targets and available canvas space with the owner on a physical phone. The Phase 06 fullscreen export dialog leaves the Motion layout intact.

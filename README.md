@@ -105,3 +105,15 @@ Use **Effects** to set the selected clip's boundaries or move it. Drag its body 
 **Timing** controls duration, preview rate, speed, snapping and loop range. Ping-pong retraces any animation. Infinite wraps directly, so use periodic effects with matching start and end settings for seamless cycles. **Pointer** applies a live field to the viewing plane. **Scroll** maps movement within the viewport to time. Use the inner scroll bar or touch, and switch off pinning to let the viewport travel with the section. Exit Scroll Motion to return to the playback clock. On phones, scroll the tool strip horizontally and tap the selected tab to close the sheet.
 
 The preset gallery includes formation and destruction, shape and lettering morphs, interactive fields, atmospheric studies and scroll examples. All 44 effects operate on planar and spatial sources. Camera projection changes how depth is seen. The local browser recording and visual samples are in [Phase 05 QA](docs/qa/phase-05/README.md).
+
+## Export artwork
+
+Choose **Export** in Studio, 3D or Motion. Pick a format and quality, review the preview, then choose **Export** and **Download**. On a phone use the orange download icon. All rendering and encoding stay on your device.
+
+- **Images** supports PNG, JPEG, native WebP when available and editable SVG paths. Use Transparent for alpha and Advanced settings for custom framing and shape overrides.
+- **Animation & video** uses a Motion timeline. Choose GIF, a numbered PNG sequence ZIP, or WebM and MP4 when the browser supports the requested encoder. Specify a start and exclusive end in seconds. Scroll becomes forward timeline time. Live pointer history is excluded.
+- **3D & point clouds** writes PLY, XYZ, CSV, JSON or GLB points. GLB viewers must support glTF POINTS. SVG is a 2D camera projection.
+- **Developer code** produces a standalone HTML file or a ZIP for JavaScript, React JSX or TSX, Three.js or GSAP ScrollTrigger. Inspect and copy files after export. For a ZIP, extract it, use Node 24, run `npm install`, then `npm run dev` or `npm run build`. Deploy the resulting dist directory to a static host. The isolated Canvas preview represents the selected artwork. Test the installed framework on your target device.
+- **Project files** saves a versioned .dotify snapshot with embedded particle sources. Import it here to adjust output and export again. Import a Motion file from Motion Studio and choose **Edit imported timeline** to resume editing tracks. Keep original photos, logos and models separately for source changes.
+
+[Compatibility, benchmarks, validation and downloadable examples](docs/qa/phase-06/README.md) · [Portable scene specification](ARCHITECTURE.md#portable-scene-v1)
