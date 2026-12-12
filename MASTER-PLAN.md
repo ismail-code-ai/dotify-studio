@@ -26,3 +26,7 @@ Phase 03 adds local multilingual text rasterization, 28 two-dimensional shape an
 ## Phase 04 delivery scope
 
 Phase 04 adds an opt-in spatial workspace with original, particle, wireframe and synchronized comparison views, editable 3D studies and secure static model import. A 2D source can feed an explicitly labeled 2.5D displacement or extrusion. Spatial buffers retain seed and source metadata for future phases. Motion, timelines and exports keep their existing phase gates.
+
+## Phase 05 delivery scope
+
+The Motion workspace adds a seekable particle timeline, editable keys, camera paths, live pointer interaction, isolated scroll preview and local source correspondence. The versioned project and evaluator are the boundary for future exports. Phase 06 remains gated.

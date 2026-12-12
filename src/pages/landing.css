@@ -287,3 +287,5 @@
 .demo-controls button:disabled {
   opacity: 0.55;
 }
+#motion-studies picture{display:contents}
+@media(min-width:1000px){#motion-studies .studies{grid-template-columns:repeat(5,1fr)}}

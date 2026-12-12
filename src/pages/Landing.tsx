@@ -175,6 +175,17 @@ export default function Landing() {
           </a>)}
         </div>
       </section>
+      <section className="site-width landing-section" id="motion-studies">
+        <header className="section-heading"><h2>Particles in motion.</h2><a className="button secondary" href="/studio?motion=0">Open Motion Studio ↗</a></header>
+        <div className="studies">
+          {['Formation','Sphere to cube','Magnetic cursor','Scroll sculpture','Orbital sculpture'].map((name,i)=>{
+            const id=[0,6,12,29,5][i]
+            return <a className="study" key={name} href={'/studio?motion='+id}>
+              <picture><source media="(prefers-reduced-motion: reduce)" srcSet={'/studies/motion/'+id+'.webp'}/><img loading="lazy" src={'/studies/motion/'+id+'-loop.webp'} alt=""/></picture>
+              <span><b>{name}</b><ArrowUpRight size={15}/></span></a>
+          })}
+        </div>
+      </section>
       <section className="site-width landing-section workflow">
         <h2>From image to artwork.</h2>
         <ol>

@@ -30,3 +30,7 @@ Images, Text, Shapes, Logos and Procedural sources have a labelled selector insi
 The 3D workspace uses the Studio toolbar, independent source and adjustment columns, and the existing mobile dock and sheets. The viewport controls sit on a single strip. The Sources panel groups procedural geometry, locally imported models and 2.5D relief. The inspector orders Geometry, Particles, Appearance, Colors, Camera and Quality, with geometry controls scoped to the current source.
 
 The viewport has its own background color independent of the interface theme. Light and dark themes share the same viewing conditions for a given study. The canvas status indicates WebGL 2 or Canvas fallback, and the inspector reports source and render statistics. Compare uses equal panes and one camera. The checkerboard identifies alpha preview. Local thumbnails use the actual particle renderer.
+
+## Phase 05 motion workspace
+
+Motion uses the Studio palette and type with a black viewing surface, orange playhead and selected clips, slate inactive clips, and diamond key markers. Desktop places source pairs and previews to the left and contextual controls to the right. Compact layouts move sources to the tool strip. Toggle the active tab to collapse its sheet, or use the viewport expand control. Timeline zoom scrolls inside the bottom panel. Reduced motion selects a still image for the landing studies. Playback in the editor starts only on request.

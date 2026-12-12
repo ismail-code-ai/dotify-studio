@@ -1,0 +1,366 @@
+.motion {
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  overflow: hidden;
+}
+.mo-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr) 275px;
+  grid-template-rows: 54px minmax(0, 1fr) min(26vh, 224px);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.motion header,
+.mo-bar,
+.mo-actions,
+.motion nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.motion header,
+.motion footer {
+  grid-column: 1/-1;
+  background: var(--surface);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.motion header strong {
+  font: 600 19px var(--display);
+  margin: 0 12px;
+}
+.motion header span {
+  margin-right: auto;
+  color: var(--muted);
+}
+.motion button,
+.motion select,
+.motion input:not([type='range']) {
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--strong-border);
+  border-radius: 6px;
+  padding: 6px 9px;
+  min-height: 34px;
+  font: inherit;
+}
+.motion button {
+  cursor: pointer;
+}
+.motion button:disabled {
+  opacity: 0.4;
+}
+.motion button[aria-pressed='true'],
+.motion button:hover {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.motion button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.motion aside {
+  background: var(--surface);
+  min-width: 0;
+  overflow: auto;
+  padding: 14px;
+}
+.motion h3 {
+  font: 600 15px var(--display);
+  margin: 15px 0 10px;
+}
+.motion label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 10px 0;
+}
+.motion input,
+.motion select {
+  max-width: 61%;
+  accent-color: var(--accent);
+}
+.motion input[type='number'] {
+  width: 85px;
+  font: 12px var(--mono);
+}
+.motion p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mo-library {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.mo-library button {
+  padding: 3px 3px 7px;
+  font-size: 11px;
+  text-align: left;
+  overflow: hidden;
+}
+.mo-library img {
+  width: 100%;
+  aspect-ratio: 1.25;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  margin-bottom: 6px;
+}
+.mo-actions,
+.motion nav {
+  flex-wrap: wrap;
+}
+.mo-fields > button {
+  margin: 4px 3px 4px 0;
+}
+.mo-fields > svg {
+  width: 100%;
+  background: var(--bg);
+}
+.mo-center {
+  background: #050507;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+}
+.mo-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mo-view {
+  top: 0;
+  left: 0;
+  width: 100cqw;
+  height: 100cqh;
+  max-width: 100%;
+  max-height: 100%;
+}
+.mo-view canvas {
+  width: 100%;
+  height: 100%;
+}
+.mo-read,
+.mo-progress {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  font: 11px var(--mono);
+  color: #ccc;
+  pointer-events: none;
+  background: #09090abf;
+  padding: 4px;
+}
+.mo-progress {
+  top: 14px;
+  bottom: auto;
+}
+.mo-expand {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.mo-phone {
+  width: min(390px, 100%);
+  justify-self: center;
+}
+.motion footer {
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.mo-bar {
+  overflow: auto;
+  flex: none;
+  height: 52px;
+  white-space: nowrap;
+}
+.mo-bar output {
+  font: 12px var(--mono);
+  color: var(--accent-text);
+  margin: 0 auto 0 10px;
+}
+.motion .mo-play {
+  background: var(--accent);
+  color: #111;
+}
+.mo-timeline {
+  overflow: auto;
+  flex: 1;
+  padding: 0 12px;
+}
+.mo-timeline > div {
+  position: relative;
+  min-height: 100%;
+  background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 10%);
+}
+.mo-timeline > div:after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: var(--head);
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.mo-ruler {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+.motion .mo-timeline input {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  cursor: ew-resize;
+}
+.mo-lane {
+  position: relative;
+  margin: 4px 0;
+}
+.mo-lane > button:first-child {
+  display: block;
+  background: #24313e;
+  color: #d7eaff;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  padding-left: 18px;
+}
+.mo-lane > button:first-child[aria-pressed='true'] {
+  background: #503122;
+  color: #ffcfab;
+}
+.motion .mo-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: white;
+}
+.mo-region {
+  position: relative;
+  height: 4px;
+  background: var(--accent);
+}
+.mo-fold {
+  grid-template-rows: 54px 1fr 54px;
+}
+.mo-focus .mo-center {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+@media (max-width: 1000px) {
+  .mo-grid {
+    grid-template-columns: 1fr 255px;
+  }
+  .mo-left {
+    display: none;
+  }
+}
+@media (max-width: 720px), (max-height: 500px) {
+  .mo-grid {
+    grid-template-columns: 100%;
+    grid-template-rows: 46px minmax(0, 1fr) auto min(23dvh, 165px);
+  }
+  .mo-fold {
+    grid-template-rows: 46px minmax(0, 1fr) auto 50px;
+  }
+  .motion header span {
+    display: none;
+  }
+  .motion header strong {
+    margin-right: auto;
+  }
+  .motion header,
+  .motion footer,
+  .motion aside {
+    padding: 0 6px;
+  }
+  .motion nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding: 4px 0;
+  }
+  .motion button {
+    min-height: 38px;
+  }
+  .mo-fields {
+    max-height: 23dvh;
+    overflow: auto;
+    padding: 0 8px;
+    overscroll-behavior: contain;
+  }
+  .mo-library {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mo-bar {
+    height: 48px;
+  }
+  .mo-read {
+    font-size: 10px;
+    bottom: 4px;
+  }
+  .mo-left {
+    display: none;
+  }
+  @media (orientation: landscape) {
+    .mo-grid {
+      grid-template-columns: 1fr 235px;
+      grid-template-rows: 42px minmax(0, 1fr) 104px;
+    }
+    .mo-fields {
+      max-height: none;
+      overflow: visible;
+    }
+    .mo-fold {
+      grid-template-rows: 42px 1fr 50px;
+    }
+  }
+}
+@media (min-width: 1001px) and (min-height: 501px) {
+  .mo-grid {
+    grid-template-columns: 235px minmax(0, 1fr) var(--inspector);
+  }
+  .motion nav button:first-child {
+    display: none;
+  }
+}
+.motion .mo-resize {
+  width: 100%;
+  max-width: 100%;
+  height: 5px;
+  margin-bottom: 15px;
+}
+@media (max-width: 720px) {
+  .mo-resize {
+    display: none;
+  }
+  .mo-bar button {
+    padding: 5px 7px;
+  }
+  .motion .mo-bar output {
+    font-size: 11px;
+  }
+}

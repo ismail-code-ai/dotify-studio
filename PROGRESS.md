@@ -197,3 +197,32 @@ WebKit values show the range between two three-run medians. GLB import medians w
 ## Verification
 
 ESLint, strict TypeScript, 27 unit tests and the production build passed. Playwright passed 42 tests across desktop Chromium and iPhone 13 emulation in Linux WebKit. Two existing tests run in Chromium only for exhaustive 2D catalog coverage and CDP touch injection. The spatial tests read rendered pixel data, test Canvas fallback and WebGL context recovery, check local GLB and PLY loading, verify external glTF requests are blocked, and exercise touch gestures, viewport controls, and 2D handoff.
+
+# Phase 05 motion workspace
+
+Branch `feat/phase-05-motion-system` started at accepted main `42ff54e`. The implementation adds a lazy Motion dialog, worker matching for two planar or spatial inputs, 44 effects, 30 editable recipes, ten live pointer modes, camera paths, keyframes, a multitrack editor and isolated scroll scrubbing. The two source editors stay mounted. The landing studies use local renders with static alternatives for reduced motion. The package manifest and lockfile are unchanged.
+
+## Performance
+
+The Phase 04 and Phase 05 production entry bundles measured 239.35 → 240.16 kB raw and 78.25 → 78.43 kB gzipped. The lazy Motion JS measures 35.23 kB raw and 13.86 kB gzipped. Its stylesheet adds 1.69 kB gzipped. The on-demand shared Three.js chunk measures 125.88 kB gzipped. The separate source worker measures 137.28 kB raw.
+
+Matched image conversion used `DOTIFY_IMAGE_BASELINE=42ff54e node scripts/benchmark-phase03.mjs`. Nine warm runs of the 512 px fixture measured 168.1 → 169.1 ms in Chromium and 30 → 40 ms in Linux WebKit. The image engine source is identical across these builds. Host load varied appreciably between runs.
+
+The Phase 04 orbit script used three runs per count at 1440 × 1000 on Chromium SwiftShader. The first run preceded Motion implementation. The follow-up overlapped a motion benchmark at the lower counts, so these observations include contention. Draw calls stayed at two with grid and geometry/texture counts at 2/0 across the four editor switches. The GLB median was 30.6 → 28.7 ms.
+
+| Points | Generation before / after ms | Orbit before / after FPS |
+|---:|---:|---:|
+| 10,000 | 18.7 / 41.9 | 56 / 26 |
+| 25,000 | 36.9 / 68.5 | 42 / 18 |
+| 50,000 | 70.1 / 70.5 | 21 / 15 |
+| 100,000 | 81.6 / 106.8 | 18 / 11 |
+| 250,000 | 170.1 / 161.1 | 8 / 8 |
+| 500,000 | 356.7 / 310.1 | 5 / 4 |
+
+[Motion measurements, screenshots and recording](docs/qa/phase-05/README.md) include direct seeks through 500,000 points. At 25,000 points the morph averaged 55.5 FPS. At 50,000 it averaged 35 FPS and adapted to 35,000 points. At 500,000, scroll seeks took 469 ms median under contention. Use a lower count for interactive work. A physical iPhone Safari, hardware GPU, memory pressure and VoiceOver review remain outstanding.
+
+## Verification notes
+
+ESLint, strict TypeScript, the production build and 121 Vitest cases passed. Linux WebKit required workspace-local Debian libraries linked into its WPE bundle. The launcher bypassed the system cache preflight after verification of the libraries. Scroll timestamp assertions use six decimal places and the context-loss check retains the extension handle until restoration. The original browser cases include two Chromium-only checks.
+
+The final production-build browser run passed 52 cases in 3.3 minutes with two expected WebKit skips. Both projects verified pixel changes across the effect library, reverse scrolling, pointer or touch, playback, camera keys, source switching and context recovery. A separate Chromium smoke test opened the landing morph and paired a procedural Studio capture with a spatial capture in the same session. No new runtime dependencies were added. Runtime packages use MIT, ISC or OFL-1.1.

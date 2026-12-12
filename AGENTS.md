@@ -17,3 +17,7 @@ Keep generated source descriptions serializable and keep worker conversion local
 ## Phase 04 spatial workspace
 
 Keep the 3D renderer and sampling worker behind the spatial entry point. Validate model bytes before invoking the Three.js loaders and retain a deny-by-default URL policy. Model limits and the Canvas fallback must be enforced for manual quality profiles as well as Auto. Test rendered pixels, both browser projects, context recovery, and the unchanged 2D path before merging. Phase 05 requires separate approval.
+
+## Phase 05 Motion
+
+Keep Motion behind its dynamic import. Evaluate effects from immutable source data and absolute clip time. Preserve the native isolated scroll area, explicit playback, keyboard alternatives and shared WebGL/Canvas evaluation. Keep capture buffers outside history. Run both browser projects and check actual pixels and recovery before merging. Phase 06 requires separate approval.

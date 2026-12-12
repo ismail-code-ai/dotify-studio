@@ -95,3 +95,13 @@ Use **Make 2.5D from source** in the 2D editor to bring a prepared image, text, 
 WebGL 2 is needed for full effects and shaded originals. If it is unavailable or lost, a Canvas preview projects the current 3D coordinates with a smaller draw budget and wireframe originals. Edits are preserved and the viewport returns to WebGL when the context is restored. Local 2D workflows stay available.
 
 The four bundled models are original CC0 geometry and regenerate with `node scripts/generate-3d-models.mjs`. Three.js is pinned to 0.183.0 under MIT. See the [model license](public/models/LICENSE.txt) and [Three.js license](public/licenses/Three.js.txt).
+
+## Phase 05 motion
+
+Open Motion Studio from Sources in either editor or visit `/studio?motion=6` for Sphere to Cube. Each handoff captures the current output. Return to Studio to prepare another source and reopen Motion. Choose the two captures under Source A and Source B, set Effect to Morph and drag the playhead. Local captures are held in this tab for the session. Selecting a preset loads a new editable composition. Undo restores the previous one.
+
+Use **Effects** to set the selected clip's boundaries or move it. Drag its body to reposition, or type Move to. Tracks run from top to bottom. Choose **Keys**, select a property, seek and add a key. Select a diamond or time button to navigate and change its value and outgoing ease. Rotations use degrees. Morph and opacity use 0–1. The camera paths create editable Transform tracks. A later keyed property takes priority over earlier keys for that property.
+
+**Timing** controls duration, preview rate, speed, snapping and loop range. Ping-pong retraces any animation. Infinite wraps directly, so use periodic effects with matching start and end settings for seamless cycles. **Pointer** applies a live field to the viewing plane. **Scroll** maps movement within the viewport to time. Use the inner scroll bar or touch, and switch off pinning to let the viewport travel with the section. Exit Scroll Motion to return to the playback clock. On phones, scroll the tool strip horizontally and tap the selected tab to close the sheet.
+
+The preset gallery includes formation and destruction, shape and lettering morphs, interactive fields, atmospheric studies and scroll examples. All 44 effects operate on planar and spatial sources. Camera projection changes how depth is seen. The local browser recording and visual samples are in [Phase 05 QA](docs/qa/phase-05/README.md).
