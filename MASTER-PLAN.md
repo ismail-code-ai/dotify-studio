@@ -1,0 +1,16 @@
+# Master plan
+
+| Phase | Branch | Scope |
+| --- | --- | --- |
+| 01 | feat/phase-01-foundation | Design system, landing page, editor shell, responsive themes, procedural Canvas preview, and verification |
+| 02 | feat/phase-02-image-engine | Safe local decoding, luminance sampling, ten image modes, live controls, and source comparison |
+| 03 | feat/phase-03-typography-shapes | Text rasterization, full shape library, history, and project settings |
+| 04 | feat/phase-04-3d-engine | Validated local model import, surface sampling, Three.js point clouds, and camera tools |
+| 05 | feat/phase-05-motion-system | Motion presets, playhead controls, and deterministic reversible scroll effects |
+| 06 | feat/phase-06-export-system | Validated media, vector, point-cloud, and independent developer exports |
+| 07 | feat/phase-07-product-experience | Expanded gallery and docs, localization, accessibility, and local projects |
+| 08 | feat/phase-08-final-qa | Browser and output validation, security review, performance measurement, and hosting documentation |
+
+Each phase requires lint, typecheck, unit tests, a production build, functional browser checks, and desktop and mobile captures. Only verified capabilities appear as available in the product. New phases and public releases require user approval.
+
+Phase 02 should build on the procedural renderer boundary. Add a local decode and sampling path with size, pixel-count, and SVG resource validation, benchmark worker messaging, and verify before-and-after behavior on Chromium and mobile WebKit.
