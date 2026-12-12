@@ -1,3 +1,6 @@
+import { CreativeControls, CreativeStyles, LogoControls } from './CreativeControls'
+import { defaultShape, defaultText } from '../engines/studioSources'
+import { findCreative, type creativePresets } from '../presets/creative'
 import {
   useImageTools,
   ImageInput,
@@ -42,6 +45,9 @@ import { SheetHandle } from './SheetHandle'
 import { useHistory } from '../hooks/useHistory'
 
 type Controls = Omit<View, 'scene' | 'pointerX' | 'pointerY'>
+const sourceKinds = ['Images', 'Text', 'Shapes', 'Logos', 'Procedural sources'] as const
+type SourceKind = (typeof sourceKinds)[number]
+
 type MobilePanel = 'canvas' | 'sources' | 'styles' | 'properties'
 
 function initialPreset() {
@@ -96,6 +102,10 @@ const printCount = new Intl.NumberFormat('en-US')
 
 export default function Studio(props: ThemeProps) {
   const initial = initialPreset()
+  const [creative] = useState(() => findCreative(new URLSearchParams(window.location.search).get('creative')))
+  const [sourceKind, setSourceKind] = useState<SourceKind>(
+    creative?.source.kind === 'text' ? 'Text' : creative ? 'Shapes' : 'Images',
+  )
   const sceneHistory = useHistory({
     source: initial,
     count: initial.count,
@@ -108,9 +118,11 @@ export default function Studio(props: ThemeProps) {
   const [tallSheet, setTallSheet] = useState(false)
   const [inspectorWidth, setInspectorWidth] = useState(270)
   const nav = useRef<HTMLElement>(null)
-  const tools = useImageTools(true)
-  const activeHistory = tools.source ? tools : sceneHistory
-  const image = tools.source
+  const tools = useImageTools(true, creative)
+  const image = !!(tools.generated || tools.source)
+  const activeHistory = image ? tools : sceneHistory
+  const generated = tools.generated
+  const logo = !!tools.settings.logo && !generated
   const show = (next: MobilePanel) => {
     setPanel(next)
     setTallSheet(false)
@@ -127,12 +139,37 @@ export default function Studio(props: ThemeProps) {
   const [expanded, setExpanded] = useState(false)
 
   const open = async (input: File | string) => {
-    if (await tools.open(input)) {
+    if (await tools.open(input, sourceKind === 'Logos')) {
       show('canvas')
       setZoom(1)
       window.scrollTo(0, 0)
     }
   }
+  const selectSource = (kind: SourceKind) => {
+    setSourceKind(kind)
+    if (kind === 'Text' || kind === 'Shapes') {
+      const description = kind === 'Text' ? defaultText : defaultShape
+      if (generated?.kind !== description.kind)
+        tools.compose(description, { spacing: 6, size: 86, transparent: false })
+      show('properties')
+      setZoom(1)
+    } else if (kind === 'Images' || kind === 'Logos') {
+      tools.showUploaded()
+    } else {
+      tools.remove()
+      setZoom(1)
+    }
+  }
+  const pickCreative = (preset: (typeof creativePresets)[number]) => {
+    tools.compose(preset.source, preset.settings, preset.id)
+    setSourceKind(preset.source.kind === 'text' ? 'Text' : 'Shapes')
+    setZoom(1)
+  }
+  const visualStyles = generated ? (
+    <CreativeStyles kind={generated.kind} selected={tools.look} onPick={pickCreative} />
+  ) : (
+    <ImageStyles tools={tools} />
+  )
   const preset = { ...source, count, seed }
   const changeView = <K extends keyof Controls>(key: K, value: Controls[K]) =>
     sceneHistory.edit((current) => ({ ...current, view: { ...current.view, [key]: value } }), key)
@@ -261,24 +298,43 @@ export default function Studio(props: ThemeProps) {
         >
           {handle}
           <h2>Sources</h2>
-          <ImageInput tools={tools} open={open} />
-          <p className="panel-label">Procedural presets</p>
-          <div className="source-list">
-            {presets.map((item) => {
-              const Icon = icons[item.id]
-              return (
-                <button
-                  key={item.id}
-                  className="source-button"
-                  aria-pressed={!image && item.id === source.id}
-                  onClick={() => load(item)}
-                >
-                  <Icon size={17} /> <span>{item.name}</span>
-                  <i />
-                </button>
-              )
-            })}
+          <div className="source-kinds" role="group" aria-label="Source type">
+            {sourceKinds.map((kind) => (
+              <button key={kind} aria-pressed={sourceKind === kind} onClick={() => selectSource(kind)}>
+                {kind}
+              </button>
+            ))}
           </div>
+          {(sourceKind === 'Images' || sourceKind === 'Logos') && (
+            <ImageInput tools={tools} open={open} logo={sourceKind === 'Logos'} />
+          )}
+          {generated && (sourceKind === 'Text' || sourceKind === 'Shapes') && (
+            <>
+              <div className="creative-source-title">Edit the source in Adjustments or choose a style.</div>
+              {visualStyles}
+            </>
+          )}
+          {(sourceKind === 'Procedural sources' || sourceKind === 'Images') && (
+            <>
+              <p className="panel-label">Procedural presets</p>
+              <div className="source-list">
+                {presets.map((item) => {
+                  const Icon = icons[item.id]
+                  return (
+                    <button
+                      key={item.id}
+                      className="source-button"
+                      aria-pressed={!image && item.id === source.id}
+                      onClick={() => load(item)}
+                    >
+                      <Icon size={17} /> <span>{item.name}</span>
+                      <i />
+                    </button>
+                  )
+                })}
+              </div>
+            </>
+          )}
           <a className="panel-link" href="/docs">
             Read the Studio guide <ChevronDown size={14} />
           </a>
@@ -292,11 +348,16 @@ export default function Studio(props: ThemeProps) {
           >
             {handle}
             <h2>Styles</h2>
-            <ImageStyles tools={tools} />
+            {visualStyles}
           </aside>
         )}
 
-        <section className="editor-viewport" aria-label="Particle preview">
+        <section
+          className="editor-viewport creative-viewport"
+          aria-label="Particle preview"
+          aria-busy={image && tools.pending}
+          data-empty={!!generated && !tools.source}
+        >
           <div className="viewport-top">
             {image ? (
               <DisplaySwitch tools={tools} />
@@ -376,7 +437,15 @@ export default function Studio(props: ThemeProps) {
           {handle}
           <h2>Adjustments</h2>
           {image ? (
-            <ImageProperties tools={tools} />
+            <ImageProperties tools={tools}>
+              {generated && (
+                <CreativeControls
+                  source={generated}
+                  onChange={(description, key) => tools.compose(description, undefined, '', key)}
+                />
+              )}
+              {logo && <LogoControls settings={tools.settings} onChange={tools.edit} />}
+            </ImageProperties>
           ) : (
             <>
               <div className="property-group">

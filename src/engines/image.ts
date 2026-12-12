@@ -27,6 +27,8 @@ export type Settings = {
   original: boolean
   transparent: boolean
   invert: boolean
+  logo?: 'Silhouette' | 'Outline' | 'Filled' | 'Original color'
+  edgePreservation?: number
   sizing?: 'Uniform' | 'Luminance' | 'Detail-aware'
   quality?: 'Auto' | 'Draft' | 'Fine'
 }
@@ -76,6 +78,7 @@ export function convert(
   progress = (percent: number) => {
     void percent
   },
+  collectMarks = false,
 ) {
   const limit =
     s.quality === 'Draft' ? 720 : s.quality === 'Fine' ? (compact ? 1440 : 2160) : compact ? 1200 : 1800
@@ -92,6 +95,8 @@ export function convert(
   const tones = new Float32Array(cols * rows)
   const colors = new Uint8ClampedArray(tones.length * 4)
   const data = new Uint8ClampedArray(width * height * 4)
+  // Each mark contains x, y, radius, packed RGB and opacity in preview coordinates.
+  const marks = collectMarks ? new Float32Array(cols * rows * 5) : undefined
   const random = seededRandom(s.seed)
   const rgbMode = s.mode === 'RGB Particles'
   const curve = 2 ** (s.contrast / 155)
@@ -135,9 +140,20 @@ export function convert(
   }
   progress(30)
   const ink = parseInt(s.foreground.slice(1), 16)
+  const originalColor = s.logo ? s.logo === 'Original color' : s.original
+  const baseRadius = (pitch * s.size) / 200
+  const edgeWeight = s.logo ? (s.edgePreservation ?? 65) / 100 : 0
   let count = 0
   function mark(cx: number, cy: number, radius: number, color: number, alpha: number) {
     if (radius <= 0 || !alpha) return
+    if (marks) {
+      const i = count * 5
+      marks[i] = cx
+      marks[i + 1] = cy
+      marks[i + 2] = radius
+      marks[i + 3] = color
+      marks[i + 4] = alpha
+    }
     count++
     const red = color >> 16,
       green = (color >> 8) & 255,
@@ -163,7 +179,7 @@ export function convert(
   function diffuse(index: number, error: number) {
     if (colors[index * 4 + 3]) tones[index] = tones[index]! + error / 16
   }
-  const edge = (i: number) => (tones[i]! * colors[i * 4 + 3]!) / 255
+  const edge = (i: number) => ((s.logo ? 1 : tones[i]!) * colors[i * 4 + 3]!) / 255
   for (let y = 0; y < rows; y++) {
     if (y % 32 === 0) progress(30 + Math.floor((69 * y) / rows))
     for (let x = 0; x < cols; x++) {
@@ -172,12 +188,16 @@ export function convert(
       if (!alpha) continue
       let tone = tones[i]!
       let detail = 0
-      if (s.mode === 'Edge Particles' || s.sizing === 'Detail-aware') {
+      if (s.mode === 'Edge Particles' || s.sizing === 'Detail-aware' || s.logo) {
         const gx = edge(x + 1 < cols ? i + 1 : i) - edge(x ? i - 1 : i)
         const gy = edge(y + 1 < rows ? i + cols : i) - edge(y ? i - cols : i)
         detail = clamp(Math.hypot(gx, gy) * 2)
         if (s.mode === 'Edge Particles') tone = detail
       }
+      if (s.logo === 'Outline') tone = detail
+      else if (s.logo === 'Silhouette' || s.logo === 'Original color') tone = 1
+      else if (s.logo === 'Filled') tone = 0.32 + 0.68 * tone
+      if (s.logo && s.logo !== 'Outline') tone = Math.max(tone, (detail * (s.edgePreservation ?? 65)) / 100)
       if (s.threshold > 0 && tone < s.threshold / 100) tone = 0
       let strength = Math.sqrt(clamp(tone))
       if (s.mode === 'Ordered Dithering') strength = Number(tone > (bayer[(y % 4) * 4 + (x % 4)]! + 0.5) / 16)
@@ -194,9 +214,11 @@ export function convert(
       const jitter = s.randomness / 100 + (s.mode === 'Stippling' ? 0.54 : 0)
       const cx = ((x + 0.5) * width) / cols + (random() - 0.5) * pitch * jitter
       const cy = ((y + 0.5) * height) / rows + (random() - 0.5) * pitch * jitter
-      const radius = (pitch * s.size) / 200
-      const color = s.original ? (colors[i * 4]! << 16) | (colors[i * 4 + 1]! << 8) | colors[i * 4 + 2]! : ink
-      if (rgbMode) {
+      const radius = edgeWeight ? baseRadius * (1 + detail * edgeWeight * 0.35) : baseRadius
+      const color = originalColor
+        ? (colors[i * 4]! << 16) | (colors[i * 4 + 1]! << 8) | colors[i * 4 + 2]!
+        : ink
+      if (rgbMode && !s.logo) {
         // Tone-map luma once and retain chroma by scaling the sampled RGB together.
         const index = i * 4
         const r = s.invert ? 255 - colors[index]! : colors[index]!
@@ -229,5 +251,5 @@ export function convert(
       }
     }
   }
-  return { width, height, data, count }
+  return { width, height, data, count, marks: marks?.subarray(0, count * 5) }
 }
