@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import { Footer, Header } from './components/Chrome'
@@ -11,7 +11,12 @@ const Studio = lazy(() => import('./editor/Studio'))
 
 function App() {
   const theme = useTheme()
-  const path = window.location.pathname.replace(/\/$/, '') || '/'
+  const [path, setPath] = useState(() => window.location.pathname.replace(/\/$/, '') || '/')
+  useEffect(() => {
+    const update = () => setPath(window.location.pathname.replace(/\/$/, '') || '/')
+    window.addEventListener('popstate', update)
+    return () => window.removeEventListener('popstate', update)
+  }, [])
   const studio = path === '/studio'
 
   return (

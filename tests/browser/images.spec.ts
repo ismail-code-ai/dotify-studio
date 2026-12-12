@@ -55,17 +55,17 @@ test('import a portrait, compare, edit and reset', async ({ page }, info) => {
       await page.screenshot({ path: directory + '/' + info.project.name + '-' + name + '.png', scale: 'css' })
   }
   await page.getByRole('button', { name: 'Particles', exact: true }).click()
-  await panel(page, 'Properties')
+  await panel(page, 'Adjustments')
   await page.getByRole('slider', { name: 'Dot density' }).fill('30')
   await expect.poll(() => fingerprint(page)).not.toBe(initial)
-  await page.getByRole('button', { name: 'Reset' }).click()
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
   await expect.poll(() => fingerprint(page)).toBe(initial)
   for (const mode of modes.slice(1)) {
     const before = await fingerprint(page)
     await page.getByLabel('Processing mode').selectOption(mode)
     await expect.poll(() => fingerprint(page)).not.toBe(before)
   }
-  await panel(page, 'Sources')
+  await panel(page, 'Styles')
   for (const name of Object.keys(looks)) {
     const preset = page.getByRole('button', { name, exact: true })
     await preset.click()
@@ -140,7 +140,8 @@ test('drop JPEG and transparent PNG with preserved color', async ({ page }) => {
     await expect(page.locator('.file-info')).toContainText('drop.' + format)
     await expect.poll(() => fingerprint(page)).not.toBe(0)
   }
-  await panel(page, 'Properties')
+  await panel(page, 'Adjustments')
+  await page.locator('summary').filter({ hasText: /^Color$/ }).click()
   await page.getByLabel('Original image colors').check()
   await page.getByLabel('Transparent background').check()
   await expect

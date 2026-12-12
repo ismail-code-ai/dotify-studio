@@ -22,7 +22,8 @@ export function Header(props: ThemeProps) {
       <div className="site-width header-inner">
         <Brand />
         <nav className={open ? 'site-nav is-open' : 'site-nav'} id="site-navigation" aria-label="Main navigation">
-          <a href="/#work" onClick={() => setOpen(false)}>Explore</a>
+          <a href="/#work" onClick={() => setOpen(false)}>Conversion lab</a>
+          <a href="/#gallery" onClick={() => setOpen(false)}>Studies</a>
           <a href="/presets" aria-current={path === '/presets' ? 'page' : undefined}>Presets</a>
           <a href="/docs" aria-current={path === '/docs' ? 'page' : undefined}>Guide</a>
         </nav>
@@ -44,8 +45,9 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-width footer-inner">
         <Brand />
-        <p>Made of dots. Runs on your device.</p>
+        <p>Image processing stays on your device.</p>
         <nav aria-label="Footer navigation">
+          <a href="/#work">Conversion lab</a>
           <a href="/#privacy">Privacy</a>
           <a href="/docs">Guide</a>
           <a href="/studio">Studio <ArrowUpRight size={13} /></a>
