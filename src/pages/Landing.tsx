@@ -4,6 +4,8 @@ import { DisplaySwitch, ImageInput, ImagePreview, useImageTools } from '../edito
 import { modes, type Settings } from '../engines/image'
 import { continueInStudio } from '../editor/transfer'
 import { creativePresets } from '../presets/creative'
+import { Showroom, Sequence } from '../art/Showroom'
+import { Study } from '../art/Study'
 import { HeroFrames } from './HeroFrames'
 import './landing.css'
 
@@ -93,6 +95,22 @@ export default function Landing() {
                 onChange={(e) => tools.edit({ density: +e.target.value }, 'density')}
               />
             </label>
+            <label>
+              Ink
+              <input
+                type="color"
+                value={tools.settings.foreground}
+                onChange={(e) => tools.edit({ foreground: e.target.value, original: false }, 'foreground')}
+              />
+            </label>
+            <label>
+              Background
+              <input
+                type="color"
+                value={tools.settings.background}
+                onChange={(e) => tools.edit({ background: e.target.value, transparent: false }, 'background')}
+              />
+            </label>
             {tools.error && <p role="alert">{tools.error}</p>}
             {(tools.loading || tools.progress < 100) && (
               <p role="status">{tools.loading ? 'Reading image…' : `Processing ${tools.progress}%`}</p>
@@ -158,46 +176,97 @@ export default function Landing() {
             ))}
         </div>
       </section>
+      <Showroom />
       <section className="site-width landing-section" id="spatial-studies">
         <header className="section-heading">
-          <div><h2>Particles in space.</h2><p>Orbit a sculpture, work from a model, or give lettering depth.</p></div>
-          <a className="button secondary" href="/studio?space=3d">Open 3D Studio <ArrowUpRight size={16}/></a>
+          <div>
+            <h2>Particles in space.</h2>
+            <p>Orbit a sculpture, work from a model, or give lettering depth.</p>
+          </div>
+          <a className="button secondary" href="/studio?space=3d">
+            Open 3D Studio <ArrowUpRight size={16} />
+          </a>
         </header>
         <div className="studies">
           {[
-            ['sculpture','Abstract Sculpture','Procedural 3D','preset3d=sculpture'],
-            ['knot','Mathematical Knot','Torus knot','preset3d=knot'],
-            ['type','Extruded Typography','2.5D relief','preset3d=type'],
-            ['arch','Gallery arch','Imported GLB','sample3d=arch'],
-          ].map(([id,name,caption,query]) => <a className="study" key={id} href={'/studio?space=3d&'+query}>
-            <img src={'/studies/3d/'+id+'.webp'} loading="lazy" alt="" />
-            <span><b>{name}</b><small>{caption}</small><ArrowUpRight size={15}/></span>
-          </a>)}
+            ['sculpture', 'Abstract Sculpture', 'Procedural 3D', 'preset3d=sculpture'],
+            ['knot', 'Mathematical Knot', 'Torus knot', 'preset3d=knot'],
+            ['type', 'Extruded Typography', '2.5D relief', 'preset3d=type'],
+            ['arch', 'Gallery arch', 'Imported GLB', 'sample3d=arch'],
+          ].map(([id, name, caption, query]) => (
+            <a className="study" key={id} href={'/studio?space=3d&' + query}>
+              <img src={'/studies/3d/' + id + '.webp'} loading="lazy" alt="" />
+              <span>
+                <b>{name}</b>
+                <small>{caption}</small>
+                <ArrowUpRight size={15} />
+              </span>
+            </a>
+          ))}
         </div>
       </section>
       <section className="site-width landing-section" id="motion-studies">
-        <header className="section-heading"><h2>Particles in motion.</h2><a className="button secondary" href="/studio?motion=0">Open Motion Studio ↗</a></header>
+        <header className="section-heading">
+          <h2>Particles in motion.</h2>
+          <a className="button secondary" href="/studio?motion=0&simple=1">
+            Open Motion Studio ↗
+          </a>
+        </header>
+        <Sequence />
         <div className="studies">
-          {['Formation','Sphere to cube','Magnetic cursor','Scroll sculpture','Orbital sculpture'].map((name,i)=>{
-            const id=[0,6,12,29,5][i]
-            return <a className="study" key={name} href={'/studio?motion='+id}>
-              <picture><source media="(prefers-reduced-motion: reduce)" srcSet={'/studies/motion/'+id+'.webp'}/><img loading="lazy" src={'/studies/motion/'+id+'-loop.webp'} alt=""/></picture>
-              <span><b>{name}</b><ArrowUpRight size={15}/></span></a>
-          })}
+          {['Formation', 'Sphere to cube', 'Magnetic cursor', 'Scroll sculpture', 'Orbital sculpture'].map(
+            (name, i) => {
+              const id = [0, 6, 12, 29, 5][i]
+              return (
+                <a className="study" key={name} href={'/studio?motion=' + id}>
+                  <picture>
+                    <source
+                      media="(prefers-reduced-motion: reduce)"
+                      srcSet={'/studies/motion/' + id + '.webp'}
+                    />
+                    <img loading="lazy" src={'/studies/motion/' + id + '-loop.webp'} alt="" />
+                  </picture>
+                  <span>
+                    <b>{name}</b>
+                    <ArrowUpRight size={15} />
+                  </span>
+                </a>
+              )
+            },
+          )}
         </div>
       </section>
       <section className="site-width landing-section">
         <header className="section-heading">
           <h2>Take your particles with you.</h2>
-          <a className="button secondary" href="/studio?motion=6">Make an export ↗</a>
+          <a className="button secondary" href="/studio?motion=6">
+            Make an export ↗
+          </a>
         </header>
         <div className="export-study">
-          <img loading="lazy" src="/studies/export/sample.png" alt="Transparent particle study between sphere and cube" />
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/studies/export/sample.png"
+            src="/studies/export/sample.mp4"
+            aria-label="Exported MP4 example"
+          />
           <div>
             <h3>From a single frame to a scrolling website</h3>
-            <p>Download transparent images, short animations and 3D point clouds. Bring your work to the web with standalone HTML, React components or a scroll-driven GSAP experience.</p>
+            <p>
+              Download transparent images, short animations and 3D point clouds. Bring your work to the web
+              with standalone HTML, React components or a scroll-driven GSAP experience.
+            </p>
             <p>Try these files exported from the sphere-to-cube study.</p>
-            {['png', 'gif', 'glb'].map(ext => (
+            <pre dir="ltr">
+              <code>
+                {"import { mount } from './particles.js'\nconst art = mount(document.body)\nart.seek(2)"}
+              </code>
+            </pre>
+            <a href="/docs#integrations">HTML · React · Three.js · GSAP ↗</a>
+            <p>Video encoding depends on your browser.</p>
+            {['png', 'gif', 'glb', 'mp4', 'html'].map((ext) => (
               <a className="button secondary" key={ext} download href={'/studies/export/sample.' + ext}>
                 ↓ {ext.toUpperCase()}
               </a>
@@ -228,6 +297,15 @@ export default function Landing() {
             <p>Your images stay in the browser. No uploads, accounts or tracking.</p>
           </div>
           <a href="/docs">Read the guide ↗</a>
+        </div>
+      </section>
+      <section className="outro site-width">
+        <Study id={17} effect={11} />
+        <div>
+          <h2>Make something extraordinary.</h2>
+          <a className="button primary" href="/studio">
+            Open Studio ↗
+          </a>
         </div>
       </section>
     </main>

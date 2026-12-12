@@ -25,3 +25,11 @@ Keep Motion behind its dynamic import. Evaluate effects from immutable source da
 ## Phase 06 exports
 
 Keep format adapters and bundled player code lazy. Render from immutable samples at explicit timeline times. Never upload project data or interpolate imported text into executable markup. Preserve the sandbox on preview documents, the project parser budgets and the browser codec checks. Run both browser projects and verify decoded samples with `python3 docs/qa/phase-06/verify.py` (Pillow and ffprobe). Install and build generated developer ZIPs in isolated directories before release. Physical Safari still requires a device pass. Phase 07 requires separate owner approval.
+
+## Phase 07 visual review
+
+Keep the gallery and learning routes usable without signing in. Use local fonts, generated previews and browser storage. Preserve the distinction between editable IndexedDB data and externally supplied portable samples. Never interpret imported metadata as trusted editor state. Keep code, user artwork, project names and numeric values independent of display language.
+
+Use the same project history and evaluator when switching Motion levels. On narrow and short screens, preserve a full-width canvas and safe-area bottom controls. Check paused effect switching after resizing the sheet in WebKit. Run the regression suite and Phase 06 decoder checks. Record screenshots, recordings and matched measurements in docs/qa/phase-07.
+
+The Phase 07 branch may be pushed for automatic preview. Require explicit owner approval of the visual experience before merging. Physical iPhone Safari validation is separate from emulation. Phase 08 needs a separate request.

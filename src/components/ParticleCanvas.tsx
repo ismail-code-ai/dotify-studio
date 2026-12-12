@@ -25,7 +25,7 @@ export function ParticleCanvas({ preset, label, interactive = false, solid = fal
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const context = canvas?.getContext('2d', { alpha: false })
+    const context = canvas?.getContext('2d', { alpha: false, willReadFrequently: true })
     if (!canvas || !context) return
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0

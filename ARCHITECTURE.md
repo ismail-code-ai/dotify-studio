@@ -79,3 +79,23 @@ A .dotify file is uncompressed UTF-8 JSON. The root includes version 1, kind (Pl
 ### Player boundary
 
 The Vite plugin uses esbuild to bundle the shared browser evaluator into a standalone script at build time. Generated modules embed the selected point subset and use their own DOM host. The file viewer displays text. Preview runs the bundled Canvas reference with script permission in an opaque-origin iframe. It does not compile arbitrary user code. React, Three.js and GSAP integrations are verified independently after installation. GSAP is a generated package dependency only.
+
+## Phase 07 · Presentation and persistence
+
+The static application routes Gallery, Projects, Docs and Studio through dynamic imports and Vercel rewrites. Studio retains separate chunks for Three.js, Motion and export adapters. No dependency or service was added.
+
+### Rendering
+
+`src/art/surfaces.ts` defines 24 parametric point studies and 12 scalar background functions. `Study` projects the surfaces into Canvas 2D. Visible studies share one requestAnimationFrame scheduler. IntersectionObserver removes hidden jobs. ResizeObserver updates backing dimensions, DPR is capped at 1.6, compact canvases receive half the sample budget and slow draws lower the subsequent particle budget. Reduced motion, pause and explicit scroll progress produce still frames. The hero mixes knot and ribbon coordinates. The portrait sequence uses locally generated photographic passes and sampled RGB positions for the geometry transition. The motion showcase uses a separate native scroll region and range input.
+
+The spatial handoff evaluates the base surface into 30,000 colored vertices and uses the existing vertex sampler. Studio's GPU material, camera, quality policy and fallback stay independent of the exhibition. Motion retains one history and evaluator across both UI levels. Paused effect changes redraw the current timestamp in a layout effect so a simultaneous panel resize cannot leave the old backing store onscreen. The planar export preview now uses the requested planar mark count to avoid regular subsampling bands.
+
+### Local projects
+
+IndexedDB database `dotify-studio` version 1 stores keyed summaries in `cards` and structured clones in `files`. A transaction updates both stores when saving, duplicating or deleting. Listing fetches thumbnails without decoding source arrays. The file contains a version 1 Scene and an optional local editor payload. Planar payloads retain bounded decoded pixels or source descriptions with preparation and style. Procedural payloads preserve the preset and view. Spatial payloads include the active geometry or relief, settings, camera position, zoom and target. Motion uses the sampled pair and timeline. Thumbnail creation and portable serialization use the export pipeline. Originals, gestures and undo history are outside the portable representation.
+
+Only application-created local records can supply editor payloads. External files enter through parseProject with the 48 MiB file and 36 MiB decoded array limits. Imported metadata never initializes source editors. Static imports are snapshots. Motion reuses the validated Phase 06 import event. Browser quota errors prompt a backup and local cleanup. Project state is scoped to the current origin.
+
+### Language
+
+The locale selector persists a language code in localStorage. French and Arabic load the phrase table on demand. An observer adapts rendered labels and accessible attributes, remembering originals in a WeakMap for in-place switching. Option values retain engine identifiers. Code, textareas, project names and explicitly marked content are excluded. New UI strings need entries and an in-browser language check. Dynamically constructed diagnostics and unfamiliar terms can fall back to English. Keep drawing direction in user text independent of document direction.

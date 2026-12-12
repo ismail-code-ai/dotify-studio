@@ -132,7 +132,7 @@ export async function decode(file: File, signal: AbortSignal, logo = false): Pro
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(width * ratio))
     canvas.height = Math.max(1, Math.round(height * ratio))
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d',{willReadFrequently:true})!
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
     const fitted = logo ? fitLogo(pixels) : pixels

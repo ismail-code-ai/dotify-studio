@@ -104,6 +104,7 @@ void main(){rgb=tint;vec3 pos=position*(1.+pulse);vec4 eye=modelViewMatrix*vec4(
     this.wake()
   }
   update(p: Project) {
+    const effectChanged = p.tracks.some((track, index) => track.effect !== this.p.tracks[index]?.effect)
     this.cache = false
     if (this.p.pointer.mode !== p.pointer.mode) {
       this.held = false
@@ -113,6 +114,12 @@ void main(){rgb=tint;vec3 pos=position*(1.+pulse);vec4 eye=modelViewMatrix*vec4(
     if (p.scroll.enabled) this.playing = false
     this.time = Math.min(p.duration, this.time)
     this.target = Math.min(p.duration, this.target)
+    // A paused effect change can coincide with a sheet resize. Commit the new
+    // backing store before paint instead of briefly stretching the old frame.
+    if (effectChanged && this.data && this.visible && !document.hidden && !this.playing && !p.scroll.enabled) {
+      this.draw()
+      return
+    }
     this.wake()
   }
   seek(t: number) {

@@ -235,3 +235,10 @@
     width: 100%;
   }
 }
+.ex-steps{font:12px var(--mono);color:var(--muted);word-spacing:4px}
+.ex-steps b:first-child,.ex:has(.ex-go:focus) .ex-steps b:last-child{color:var(--accent-text)}
+.ex header h2{font:600 24px var(--display);letter-spacing:-.05em}
+.ex nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+.ex .ex-preview{border:1px solid var(--border);border-radius:6px}
+@media(max-width:820px){.ex-steps{font-size:11px;word-spacing:0}.ex header>span{display:none}}
+@media(max-width:365px){.ex-steps{display:none}}

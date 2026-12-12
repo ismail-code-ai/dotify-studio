@@ -17,12 +17,12 @@ const dimensions = [
   '2160 × 2160',
   '1080 × 1350',
 ]
-export default function Dialog({ input, close }: { input: Input; close: () => void }) {
+export default function Dialog({ input, close }: { input: Input | Scene; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     job = useRef<AbortController | null>(null)
   const [imported, markImported] = useState(false)
-  const [scene, setScene] = useState(() => prepare(input)),
+  const [scene, setScene] = useState(() => ('version' in input ? input : prepare(input))),
     [caps] = useState(capabilities)
   const [format, setFormat] = useState('PNG'),
     [options, set] = useState(() => initial(scene, 'PNG'))
@@ -93,7 +93,12 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
       const scale = Math.min(560 / o.width, 480 / o.height)
       c.width = Math.max(1, Math.round(o.width * scale))
       c.height = Math.max(1, Math.round(o.height * scale))
-      draw(c, scene, { ...o, count: Math.min(25000, o.count) }, anim ? o.start : o.time)
+      draw(
+        c,
+        scene,
+        { ...o, count: scene.kind === 'Planar' ? o.count : Math.min(25000, o.count) },
+        anim ? o.start : o.time,
+      )
     })
     return () => cancelAnimationFrame(id)
   }, [scene, o, format, anim])
@@ -190,6 +195,7 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
       <label>
         {title}
         <input
+          data-field={title}
           aria-label={title}
           type={
             toggle
@@ -253,6 +259,9 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
       >
         <header>
           <h2>Export</h2>
+          <div className="ex-steps">
+            <b>01 Format</b> / <b>02 Quality</b> / <b>03 Export</b>
+          </div>
           <span>
             {scene.kind} / {scene.a.sizes.length.toLocaleString()} particles
           </span>
@@ -283,7 +292,9 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
                   sandbox="allow-scripts"
                   srcDoc={file.pkg.html.replace(
                     '</head>',
-                    '<style>body{background:transparent}main{max-width:min(100%, ' + (o.width / o.height) * 100 + 'vh)}</style></head>',
+                    '<style>body{background:transparent}main{max-width:min(100%, ' +
+                      (o.width / o.height) * 100 +
+                      'vh)}</style></head>',
                   )}
                 />
               )}
@@ -304,7 +315,9 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
                         ? '≈ ' + (((frames / o.fps) * o.mbps) / 8).toFixed(1) + ' MB'
                         : size.toFixed(1) + ' MB raw / frame')}
             </p>
-            {!file && o.count > 25000 && <p>Preview shows 25,000 points. Export uses your selected count.</p>}
+            {!file && scene.kind !== 'Planar' && o.count > 25000 && (
+              <p>Preview shows 25,000 points. Export uses your selected count.</p>
+            )}
             {file?.pkg && <Code pkg={file.pkg} />}
           </section>
           <fieldset disabled={busy}>
@@ -392,7 +405,7 @@ export default function Dialog({ input, close }: { input: Input; close: () => vo
                             ratio(0)
                             update({ width, height })
                           } else
-                            dialog.current?.querySelector<HTMLInputElement>('[aria-label=Width]')?.focus()
+                            dialog.current?.querySelector<HTMLInputElement>('[data-field=Width]')?.focus()
                         }}
                       >
                         {[...dimensions, 'Custom'].map((v) => (

@@ -42,3 +42,21 @@ Use the orange download action on each Studio header. Keep its accessible name o
 Show the output dimensions and format limitations before work starts. Expose advanced controls progressively. Use a progress meter for frame jobs and an indeterminate state for single conversions. Cancel stops a job and leaves the scene available. Download appears only after generation. Label the isolated player as a Canvas reference. Display framework files as escaped text with lightweight highlighting.
 
 The owner flagged the mobile Motion Studio design as unsatisfactory. Carry this issue to final redesign and device QA. Export does not change the existing timeline layout.
+
+## Phase 07 · Exhibition and workspace
+
+The new identity uses a dotted D, a compact wordmark and a single orange action per primary task. Space Grotesk carries titles, Inter handles controls, IBM Plex Sans Arabic handles the Arabic interface and IBM Plex Mono handles code and metrics. All fonts are local. Use the following palette with the existing darker accent text in light mode.
+
+| Role | Dark | Light |
+| --- | --- | --- |
+| Canvas surround | #101114 | #F4F5F7 |
+| Raised control | #22252B | #EBEDF0 |
+| Primary type | #F4F5F7 | #101114 |
+| Supporting type | #A1A6AF | #505560 |
+| Action | #FF641E | #FF641E |
+
+Use multiples of 4 px for spacing, 160 ms control transitions and 520 ms entrances. Honor reduced motion. Keep the preview background and exported colors independent from the editor theme. Place copy beside the main sculpture on wide screens and above it on narrow screens. Use small technical captions and large, edge-aligned artwork in the collection.
+
+In Studio the primary visual is the artwork. Group edit controls under disclosure headings and expose numeric alternatives. Reserve independent scrolling for panels, the timeline and the isolated scroll demonstration. Motion uses a full-width canvas below 1001 px or on short screens. The bottom toolbar selects a closed, medium or expanded sheet. Treat 44 px as the touch target goal. Compact controls and landscape layouts require physical review. Use logical spacing for RTL, retaining LTR for code and timeline coordinates.
+
+See [design direction](DESIGN.md) and [real screenshots](docs/qa/phase-07/README.md).

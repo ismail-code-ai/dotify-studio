@@ -1,3 +1,6 @@
+import { Study } from '../art/Study'
+import { forms } from '../art/surfaces'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 const labels = [
@@ -5,7 +8,7 @@ const labels = [
   'Classic halftone',
   'Fine stippling',
   'RGB particles',
-  'Dispersion',
+  'Geometry',
   'Reconstruction',
 ]
 const assets = [
@@ -16,6 +19,9 @@ const assets = [
 ]
 
 export function HeroFrames() {
+  const [slide, change] = useState(0),
+    [paused, pause] = useState(false)
+  const id = (slide + 7) % 24
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const rgb = useRef<HTMLImageElement>(null)
@@ -56,7 +62,9 @@ export function HeroFrames() {
       window.removeEventListener('resize', queue)
     }
   }, [])
-  const scatter = Math.max(0, 1 - Math.abs(progress - 4))
+  // Leave a short hold on the source before the first screened image.
+  const phase = Math.max(0, ((progress - 0.55) * 5) / 4.45)
+  const scatter = Math.max(0, 1 - Math.abs(phase - 4))
   const drawScatter = () => {
     const image = rgb.current
     const context = canvas.current?.getContext('2d')
@@ -78,15 +86,16 @@ export function HeroFrames() {
         if (Math.max(r, g, b) < 40) continue
         context.fillStyle = `rgb(${r},${g},${b})`
         context.fillRect(
-          x * 2 + scatter * ((x - 44) * 1.7 + Math.sin(i) * 26),
-          y * 2 + scatter * (y - 52 + Math.cos(i) * 26),
+          x * 2 + scatter * (88 + Math.cos(x / 14) * (48 + 22 * Math.cos(y / 16)) - x * 2),
+          y * 2 +
+            scatter * (105 + Math.sin(x / 14) * (48 + 22 * Math.cos(y / 16)) + 22 * Math.sin(y / 16) - y * 2),
           1.6,
           1.6,
         )
       }
   }
   useEffect(drawScatter)
-  const stage = reduced ? 1 : Math.round(progress)
+  const stage = reduced ? 1 : Math.round(phase)
   return (
     <section
       ref={section}
@@ -98,65 +107,96 @@ export function HeroFrames() {
       <div className="hero-story-inner site-width">
         <div className="hero-copy">
           <p className="technical-label">
-            <i /> Image to particle studio
+            <i /> Particle art studio
           </p>
-          <h1>
-            Turn anything
+          <h1 aria-label="Everything is made of dots. Turn anything into particles">
+            Everything
             <br />
-            into particles<span>.</span>
+            is made of <br />
+            dots<span>.</span>
           </h1>
           <p className="hero-description">
-            Create halftones, stippled portraits and color studies from any image. Every edit stays in your
-            browser.
+            Transform images, typography and geometry into living particle art.
           </p>
           <div className="hero-actions">
             <a className="button primary" href="/studio">
-              Start Creating ↗
+              Start Creating <ArrowUpRight size={18} />
             </a>
-            <a className="button secondary" href="#work">
-              Try the demo ↓
+            <a className="button secondary" href="/gallery">
+              Explore the gallery
             </a>
           </div>
         </div>
-        <figure className="hero-frame">
-          <div className="hero-artwork">
-            {assets.map(
-              (src, i) =>
-                (!reduced || i === 1) && (
-                  <img
-                    key={src}
-                    ref={i === 3 ? rgb : undefined}
-                    onLoad={i === 3 ? drawScatter : undefined}
-                    src={src}
-                    srcSet={i ? src.replace('.webp', '-small.webp') + ' 420w, ' + src + ' 720w' : undefined}
-                    sizes="(max-width: 820px) 400px, 650px"
-                    alt=""
-                    style={{
-                      opacity: reduced
-                        ? Number(i === 1)
-                        : i === 3
-                          ? Math.max(0, Math.min(1, progress - 2))
-                          : Math.max(0, 1 - Math.abs(progress - i)),
-                    }}
-                  />
-                ),
-            )}
-            <canvas
-              ref={canvas}
-              width={176}
-              height={210}
-              aria-hidden="true"
-              style={{ opacity: reduced ? 0 : scatter }}
+        <figure className="hero-frame" aria-label={forms[id]}>
+          <div className="hero-sculpture" style={{ opacity: reduced ? 1 : Math.max(0, 1 - progress * 2) }}>
+            <Study
+              id={id}
+              paused={paused || (!reduced && progress >= 1)}
+              evolve={slide === 0}
+              count={56000}
+              scale={1.06}
             />
           </div>
-          <figcaption>
+          <div className="reveal" style={{ opacity: reduced ? 0 : Math.min(1, progress * 2) }}>
+            <div className="hero-artwork">
+              {assets.map(
+                (src, i) =>
+                  (!reduced || i === 1) && (
+                    <img
+                      key={src}
+                      ref={i === 3 ? rgb : undefined}
+                      onLoad={i === 3 ? drawScatter : undefined}
+                      src={src}
+                      srcSet={i ? src.replace('.webp', '-small.webp') + ' 420w, ' + src + ' 720w' : undefined}
+                      sizes="(max-width: 820px) 400px, 650px"
+                      alt=""
+                      style={{
+                        opacity: reduced
+                          ? Number(i === 1)
+                          : i === 3
+                            ? Math.max(0, Math.min(1, phase - 2))
+                            : Math.max(0, 1 - Math.abs(phase - i)),
+                      }}
+                    />
+                  ),
+              )}
+              <canvas
+                ref={canvas}
+                width={176}
+                height={210}
+                aria-hidden="true"
+                style={{ opacity: reduced ? 0 : scatter }}
+              />
+            </div>
+          </div>
+          <figcaption
+            className="art-caption"
+            style={{ visibility: !reduced && progress > 0.45 ? 'hidden' : 'visible' }}
+          >
+            <button onClick={() => pause(!paused)} aria-label={paused ? 'Play study' : 'Pause study'}>
+              {paused ? <Play /> : <Pause />}
+            </button>
+            <div>
+              <small>{String(slide + 1).padStart(2, '0')} / 24</small> <strong>{forms[id]}</strong>
+            </div>
+            <button aria-label="Previous study" onClick={() => change((slide + 23) % 24)}>
+              <ArrowLeft />
+            </button>
+            <button aria-label="Next study" onClick={() => change((slide + 1) % 24)}>
+              <ArrowRight />
+            </button>
+          </figcaption>
+          <div className="stage-label" style={{ opacity: progress >= 0.4 ? 1 : 0 }}>
             <b>{labels[stage]}</b>
             <span>Grace Hopper · U.S. Navy</span>
-          </figcaption>
+          </div>
           <div className="hero-progress" aria-hidden="true">
             <span style={{ width: (reduced ? 20 : progress * 20) + '%' }} />
           </div>
         </figure>
+        <a className="scroll-hint" href="#work">
+          ↓ Try the demo
+        </a>
       </div>
     </section>
   )

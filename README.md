@@ -1,8 +1,8 @@
 # DOTIFY STUDIO
 
-Turn anything into particles.
+Everything is made of dots.
 
-DOTIFY STUDIO is a browser-based creative tool for procedural particle artwork. Phase 01 includes a public-facing introduction and a local procedural editor. Artwork is generated directly on the device.
+Create particle artwork from images, lettering, logos, shapes and 3D models. Animate it, save a project in this browser, or export creative assets and website integrations. Processing stays on the device.
 
 ## Development
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000/. The editor is at `/studio`. The preset gallery and guide are at `/presets` and `/docs`.
+Open http://localhost:3000/. The editor is at `/studio`. Find the collection at `/gallery`, local projects at `/projects` and searchable guidance at `/docs`. Existing `/presets` links still work.
 
 ```sh
 npm run lint
@@ -50,7 +50,7 @@ The astronaut sample is NASA’s public-domain photograph of Eileen Collins, dis
 
 ## Phase 02.5 workspace
 
-On the landing page, use the conversion lab to import or try a bundled source. Continue in Studio carries that image and its settings in memory for the current tab. Scroll the portrait study to see the render modes and dispersion. Reduced-motion preferences show a static halftone.
+On the landing page, use the conversion lab to import or try a bundled source. Continue in Studio carries that image and its settings in memory for the current tab. Scroll the portrait study to see the render modes and dispersion. Reduced-motion preferences hold the sculpture still. Use the previous and next controls to explore the forms.
 
 On mobile, Sources manages imports, Styles shows rendered preset thumbnails, and Adjustments groups controls into Particle appearance, Tone, Color, Advanced and Image preparation. Swipe the sheet handle or use its accessible expand button. Pinch and pan the image canvas or double-tap to fit. The toolbar also has explicit zoom, fit and fullscreen controls.
 
@@ -117,3 +117,21 @@ Choose **Export** in Studio, 3D or Motion. Pick a format and quality, review the
 - **Project files** saves a versioned .dotify snapshot with embedded particle sources. Import it here to adjust output and export again. Import a Motion file from Motion Studio and choose **Edit imported timeline** to resume editing tracks. Keep original photos, logos and models separately for source changes.
 
 [Compatibility, benchmarks, validation and downloadable examples](docs/qa/phase-06/README.md) · [Portable scene specification](ARCHITECTURE.md#portable-scene-v1)
+
+## Phase 07 preview
+
+On the homepage, move over the sculpture, cycle studies, or scroll through the reversible Grace Hopper transformation. The conversion lab lets you compare a source and result before handing the work to Studio. The live sculpture browser has 24 forms and 12 procedural backgrounds. Its Studio link opens the base form as editable point geometry. The lighting, noise and other presentation controls in the browser are preview settings.
+
+- **Gallery** filters by category and name. Save favorites with the heart, open the detail view and follow its Studio link.
+- **Studio** has a collapsible source column and a resizable adjustments panel. Use the arrow keys on the divider or drag it. On phones, choose a tool along the bottom and expand, reduce or close its panel.
+- **Motion** opens in Simple mode from the editor. Choose a preset, two sources, timing, strength and playback direction. Advanced exposes effects, camera, keys, pointer, scroll settings and the timeline. Switch without losing edits. Existing numbered Motion links retain their advanced starting view. Add `&simple=1` to start with Simple. On a phone close the sheet to see the timeline.
+- **Export** starts with format, quality and output controls. Expand the advanced section when needed. Browser encoder support still determines video availability.
+- **Language** switches English, French and Arabic. Arabic mirrors the interface and keeps code and numeric controls left to right. Preferences and favorites stay in this browser.
+
+### Keeping work
+
+Use Save and give the work a name. Saving again with the same name updates the open record. Entering a new name creates another record. The Projects page supports search, recent or name sorting, rename, duplicate, download, confirmed deletion and .dotify import. Each origin has separate storage. A Vercel preview cannot see the projects saved on the production origin.
+
+**Clearing site data or losing the browser profile can remove everything.** Export .dotify backups and retain original files. If a write fails, use Export before freeing space. Local saves keep decoded pixels or generated source descriptions, supported 3D geometry and camera state, or a Motion project and matched point pairs. They do not archive undo stacks or live gestures. Imported static .dotify files reopen in the preview and export dialog. Imported Motion timelines remain editable with sampled sources.
+
+[Phase 07 review, videos and testing](docs/qa/phase-07/README.md)

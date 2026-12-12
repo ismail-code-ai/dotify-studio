@@ -19,7 +19,7 @@ export function InspectorResize({ width, setWidth }: { width: number; setWidth: 
       onKeyDown={(event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
         event.preventDefault()
-        adjust(width + (event.key === 'ArrowLeft' ? 12 : -12))
+        adjust(width + (event.key === 'ArrowLeft' ? 12 : -12) * (document.dir === 'rtl' ? -1 : 1))
       }}
       onPointerDown={(event) => {
         if (event.button !== 0) return
@@ -27,7 +27,10 @@ export function InspectorResize({ width, setWidth }: { width: number; setWidth: 
         origin.current = { x: event.clientX, width }
       }}
       onPointerMove={(event) => {
-        if (origin.current) adjust(origin.current.width + origin.current.x - event.clientX)
+        if (origin.current)
+          adjust(
+            origin.current.width + (origin.current.x - event.clientX) * (document.dir === 'rtl' ? -1 : 1),
+          )
       }}
       onLostPointerCapture={() => {
         origin.current = null
