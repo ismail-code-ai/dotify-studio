@@ -1,3 +1,4 @@
+import {openMotion,type Capture} from '../motion/entry'
 import { CreativeControls, CreativeStyles, LogoControls } from './CreativeControls'
 import { defaultShape, defaultText } from '../engines/studioSources'
 import { findCreative, type creativePresets } from '../presets/creative'
@@ -44,6 +45,7 @@ import { InspectorResize } from './InspectorResize'
 import { SheetHandle } from './SheetHandle'
 import { useHistory } from '../hooks/useHistory'
 
+const Motion=lazy(()=>import('../motion/Motion'))
 const ThreeStudio = lazy(() => import('./three/ThreeStudio'))
 
 type Controls = Omit<View, 'scene' | 'pointerX' | 'pointerY'>
@@ -103,6 +105,13 @@ const icons = { orbit: Circle, helix: ScanLine, wave: Grid2X2 }
 const printCount = new Intl.NumberFormat('en-US')
 
 export default function Studio(props: ThemeProps) {
+  const [motion,setMotion]=useState<{source?:Capture}|null>(()=>new URLSearchParams(location.search).has('motion')?{}:null)
+  const [loaded,setLoaded]=useState(!!motion)
+  useEffect(()=>{
+    const open=(e:Event)=>{setMotion({source:(e as CustomEvent).detail});setLoaded(true)}
+    window.addEventListener('dotify-motion',open)
+    return ()=>window.removeEventListener('dotify-motion',open)
+  },[])
   const initial = initialPreset()
   const [spatial, setSpatial] = useState(() => new URLSearchParams(location.search).get('space') === '3d')
   const [hasSpatial, setHasSpatial] = useState(spatial)
@@ -313,6 +322,18 @@ export default function Studio(props: ThemeProps) {
         >
           {handle}
           <h2>Sources</h2>
+          <button className="source-button" disabled={!!image && !tools.result} onClick={() => {
+            if (image) return openMotion(tools.result?.pixels)
+            const canvas = document.querySelector<HTMLCanvasElement>('.workspace canvas')
+            const pixels = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height)
+            if (pixels) {
+              const data = pixels.data
+              for (let i = 0; i < data.length; i += 4) {
+                if (data[i] === data[0] && data[i+1] === data[1] && data[i+2] === data[2]) data[i+3] = 0
+              }
+            }
+            openMotion(pixels)
+          }}>Motion Studio ↗</button>
           <div className="source-kinds" role="group" aria-label="Source type">
             {sourceKinds.map((kind) => (
               <button key={kind} aria-pressed={sourceKind === kind} onClick={() => selectSource(kind)}>
@@ -602,6 +623,7 @@ export default function Studio(props: ThemeProps) {
         )}
       </dialog>
     </div>
+    {loaded && <Suspense fallback={null}><Motion {...props} request={motion} close={()=>setMotion(null)}/></Suspense>}
     {hasSpatial && <Suspense fallback={<main id="main-content" className="route-loading">Opening the 3D workspace…</main>}>
       <ThreeStudio {...props} active={spatial} sourcePixels={reliefPixels} onBack={() => {
         setSpatial(false)
