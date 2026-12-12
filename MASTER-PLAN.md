@@ -14,3 +14,7 @@
 Each phase requires lint, typecheck, unit tests, a production build, functional browser checks, and desktop and mobile captures. Only verified capabilities appear as available in the product. New phases and public releases require user approval.
 
 Phase 02 should build on the procedural renderer boundary. Add a local decode and sampling path with size, pixel-count, and SVG resource validation, benchmark worker messaging, and verify before-and-after behavior on Chromium and mobile WebKit.
+
+## Corrective milestone 02.5
+
+Branch `feat/phase-02-5-experience-overhaul` builds on Phase 02 and adds the conversion-focused landing page, native-style mobile workspace, image preparation, bounded history, visual presets and RGB corrections. It includes desktop and emulated WebKit verification, before-and-after captures, a preview deployment and a gated production merge. The eight development phases retain their existing numbering and scope.

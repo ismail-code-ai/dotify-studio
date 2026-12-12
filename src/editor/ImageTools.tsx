@@ -1,28 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { defaults, looks, modes, type Settings } from '../engines/image'
-import { decode, type Source } from '../engines/importImage'
+import { decode } from '../engines/importImage'
 import './images.css'
+import { freshPreparation, suggest, type Preparation } from '../engines/preparation'
+import { useHistory } from '../hooks/useHistory'
+import { clearTransfer, getTransfer } from './transfer'
+import { useCanvasGestures } from './useCanvasGestures'
 
-type Result = { pixels: ImageData; count: number }
+type Result = { pixels: ImageData; count: number; prepared?: ImageData }
 type Display = 'Original' | 'Particles' | 'Compare'
 
-export function useImageTools() {
-  const [source, setSource] = useState<Source>()
-  const [settings, setSettings] = useState(defaults)
+export function useImageTools(acceptTransfer = false) {
+  const transfer = acceptTransfer ? getTransfer() : undefined
+  const [source, setSource] = useState(transfer?.source)
+  const history = useHistory({
+    settings: transfer?.settings ?? defaults,
+    preparation: freshPreparation,
+    look: '',
+  })
+  const { settings, preparation, look } = history.value
+  const [masking, setMasking] = useState(false)
+  const [enhancement, setEnhancement] = useState<{
+    before: Settings
+    after?: Settings
+    viewingBefore: boolean
+  }>()
+  const transferSettings = useRef(transfer?.settings)
+  useEffect(() => {
+    if (transferSettings.current) clearTransfer()
+  }, [])
   const [result, setResult] = useState<Result>()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [progress, setProgress] = useState(100)
   const [display, setDisplay] = useState<Display>('Particles')
   const [split, setSplit] = useState(50)
-  const [look, setLook] = useState('')
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
 
   function reset() {
-    setLook('')
-    setSettings({ ...defaults })
+    history.edit(() => ({ settings: { ...defaults }, preparation: freshPreparation, look: '' }))
+    setMasking(false)
+    setEnhancement(undefined)
     setDisplay('Particles')
     setSplit(50)
     setError('')
@@ -33,7 +53,9 @@ export function useImageTools() {
     setResult(undefined)
     setLoading(false)
     setProgress(100)
-    reset()
+    history.clear({ settings: defaults, preparation: freshPreparation, look: '' })
+    setMasking(false)
+    setEnhancement(undefined)
   }
   async function open(input: File | string) {
     request.current?.abort()
@@ -50,7 +72,11 @@ export function useImageTools() {
       }
       const next = await decode(file, task.signal)
       if (task.signal.aborted) return false
-      reset()
+      history.clear({ settings: defaults, preparation: freshPreparation, look: '' })
+      setMasking(false)
+      setEnhancement(undefined)
+      setDisplay('Particles')
+      setSplit(50)
       setProgress(0)
       setResult(undefined)
       setSource(next)
@@ -81,12 +107,16 @@ export function useImageTools() {
         worker.onmessage = ({ data }) => {
           if (!active) return
           if ('progress' in data) return setProgress(data.progress)
-          setResult({ pixels: new ImageData(data.data, data.width, data.height), count: data.count })
+          setResult({
+            pixels: new ImageData(data.data, data.width, data.height),
+            count: data.count,
+            prepared: data.prepared,
+          })
           setProgress(100)
           worker?.terminate()
         }
         worker.onmessageerror = fail
-        worker.postMessage({ pixels: source.pixels, compact: source.compact, settings })
+        worker.postMessage({ pixels: source.pixels, compact: source.compact, settings, preparation })
       } catch {
         fail()
       }
@@ -96,7 +126,7 @@ export function useImageTools() {
       clearTimeout(timer)
       worker?.terminate()
     }
-  }, [source, settings])
+  }, [source, settings, preparation])
   return {
     source,
     settings,
@@ -113,19 +143,53 @@ export function useImageTools() {
     dismiss: () => setError(''),
     setSplit,
     setDisplay,
-    edit: (patch: Partial<Settings>) => {
-      setLook('')
-      setSettings((current) => ({ ...current, ...patch }))
+    preparation,
+    masking,
+    setMasking,
+    editPreparation: (patch: Partial<Preparation>, group?: string) =>
+      history.edit((value) => ({ ...value, preparation: { ...value.preparation, ...patch } }), group),
+    undo: history.undo,
+    redo: history.redo,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+    enhance: () => {
+      if (!source) return
+      setEnhancement({ before: settings, viewingBefore: false })
+      history.edit((value) => ({
+        ...value,
+        look: '',
+        settings: { ...value.settings, ...suggest(result?.prepared ?? source.pixels) },
+      }))
     },
-    apply: (name: string) => {
-      setLook(name)
-      setSettings({ ...defaults, ...looks[name] })
+    enhancement,
+    compareEnhancement: () => {
+      if (!enhancement) return
+      const next = enhancement.viewingBefore ? enhancement.after : enhancement.before
+      if (!next) return
+      history.edit((value) => ({ ...value, look: '', settings: next }))
+      setEnhancement({
+        ...enhancement,
+        after: enhancement.viewingBefore ? enhancement.after : settings,
+        viewingBefore: !enhancement.viewingBefore,
+      })
     },
+    edit: (patch: Partial<Settings>, group?: string) =>
+      history.edit((value) => ({ ...value, look: '', settings: { ...value.settings, ...patch } }), group),
+    apply: (name: string) =>
+      history.edit((value) => ({ ...value, look: name, settings: { ...defaults, ...looks[name] } })),
   }
 }
 type Tools = ReturnType<typeof useImageTools>
 
-export function ImageInput({ tools, open }: { tools: Tools; open: (file: File | string) => void }) {
+export function ImageInput({
+  tools,
+  open,
+  showStyles = true,
+}: {
+  tools: Tools
+  open: (file: File | string) => void
+  showStyles?: boolean
+}) {
   const picker = useRef<HTMLInputElement>(null)
   const { source } = tools
   return (
@@ -157,28 +221,29 @@ export function ImageInput({ tools, open }: { tools: Tools; open: (file: File | 
       )}
       <p className="panel-label">Sample images</p>
       <div className="samples">
-        {['astronaut.png', 'summit.svg'].map((name, i) => (
+        {['astronaut.png', 'summit.svg', 'portrait.jpg'].map((name, i) => (
           <button key={name} onClick={() => open(name)}>
             <img src={'/' + name} alt="" />
-            {i ? 'Summit' : 'Astronaut'}
+            {['Astronaut', 'Summit', 'Portrait'][i]}
           </button>
         ))}
       </div>
-      {source && (
-        <>
-          <p className="panel-label">Image presets</p>
-          {Object.keys(looks).map((name) => (
-            <button
-              className="source-button"
-              key={name}
-              aria-pressed={tools.look === name}
-              onClick={() => tools.apply(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </>
-      )}
+      {source && showStyles && <ImageStyles tools={tools} />}
+    </div>
+  )
+}
+
+export function ImageStyles({ tools }: { tools: Tools }) {
+  return (
+    <div className="image-styles">
+      <div className="preset-tiles">
+        {Object.keys(looks).map((name, index) => (
+          <button key={name} aria-pressed={tools.look === name} onClick={() => tools.apply(name)}>
+            <img src={`/studies/style-${index}.webp`} alt="" loading="lazy" />
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -199,81 +264,250 @@ export function ImageProperties({ tools }: { tools: Tools }) {
   const { settings: s, edit } = tools
   return (
     <div className="property-group image-settings">
-      <label>
-        Processing mode
-        <select value={s.mode} onChange={(e) => edit({ mode: e.target.value as Settings['mode'] })}>
-          {modes.map((mode) => (
-            <option key={mode}>{mode}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Particle shape
-        <select value={s.shape} onChange={(e) => edit({ shape: e.target.value as Settings['shape'] })}>
-          {['Circle', 'Square', 'Cross'].map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
-      {sliders.map(([key, label, min, max]) => (
-        <label key={key} className="range-field">
-          <span>
-            {label}
-            <output>{s[key]}</output>
-          </span>
+      <details open className="inspector-group">
+        <summary>Particle appearance</summary>
+        <label>
+          Processing mode
+          <select value={s.mode} onChange={(e) => edit({ mode: e.target.value as Settings['mode'] })}>
+            {modes.map((mode) => (
+              <option key={mode}>{mode}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Particle shape
+          <select value={s.shape} onChange={(e) => edit({ shape: e.target.value as Settings['shape'] })}>
+            {['Circle', 'Square', 'Cross'].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+        <SliderGroup tools={tools} keys={['size', 'density', 'spacing', 'opacity', 'randomness']} />
+        <label>
+          Particle sizing
+          <select
+            value={s.sizing ?? 'Luminance'}
+            onChange={(e) => edit({ sizing: e.target.value as Settings['sizing'] })}
+          >
+            <option>Uniform</option>
+            <option>Luminance</option>
+            <option>Detail-aware</option>
+          </select>
+        </label>
+      </details>
+      <details open className="inspector-group">
+        <summary>Tone</summary>
+        <div className="enhance-actions">
+          <button className="button secondary" onClick={tools.enhance}>
+            Auto Enhance
+          </button>
+          {tools.enhancement && (
+            <button className="button secondary" onClick={tools.compareEnhancement}>
+              {tools.enhancement.viewingBefore ? 'Show enhanced' : 'Show before enhancement'}
+            </button>
+          )}
+        </div>
+        <SliderGroup tools={tools} keys={['brightness', 'contrast', 'gamma', 'threshold']} />
+        <label className="color-row">
+          Inversion{' '}
+          <input type="checkbox" checked={s.invert} onChange={(e) => edit({ invert: e.target.checked })} />
+        </label>
+        <button
+          className="button secondary"
+          onClick={() =>
+            edit({
+              brightness: defaults.brightness,
+              contrast: defaults.contrast,
+              gamma: defaults.gamma,
+              threshold: defaults.threshold,
+              invert: defaults.invert,
+            })
+          }
+        >
+          Reset tone
+        </button>
+      </details>
+      <details className="inspector-group">
+        <summary>Color</summary>
+        <label className="color-row">
+          Foreground
           <input
-            type="range"
-            aria-label={label}
-            min={min}
-            max={max}
-            step={key === 'gamma' ? 0.05 : 1}
-            value={s[key]}
-            style={{ '--progress': ((s[key] - min) * 100) / (max - min) + '%' } as React.CSSProperties}
-            onChange={(e) => edit({ [key]: e.target.valueAsNumber })}
+            disabled={s.original || s.mode === 'RGB Particles'}
+            type="color"
+            value={s.foreground}
+            onChange={(e) => edit({ foreground: e.target.value })}
           />
         </label>
-      ))}
-      <label className="color-row">
-        Foreground
-        <input
-          disabled={s.original || s.mode === 'RGB Particles'}
-          type="color"
-          value={s.foreground}
-          onChange={(e) => edit({ foreground: e.target.value })}
-        />
-      </label>
-      <label className="color-row">
-        Background
-        <input
-          disabled={s.transparent}
-          type="color"
-          value={s.background}
-          onChange={(e) => edit({ background: e.target.value })}
-        />
+        <label className="color-row">
+          Background
+          <input
+            disabled={s.transparent}
+            type="color"
+            value={s.background}
+            onChange={(e) => edit({ background: e.target.value })}
+          />
+        </label>
+        {(
+          [
+            ['original', 'Original image colors'],
+            ['transparent', 'Transparent background'],
+          ] as const
+        ).map(([key, label]) => (
+          <label key={key} className="color-row">
+            {label}
+            <input type="checkbox" checked={s[key]} onChange={(e) => edit({ [key]: e.target.checked })} />
+          </label>
+        ))}
+      </details>
+      <details className="inspector-group">
+        <summary>Advanced</summary>
+        <label>
+          Processing quality
+          <select
+            value={s.quality ?? 'Auto'}
+            onChange={(e) => edit({ quality: e.target.value as Settings['quality'] })}
+          >
+            <option>Auto</option>
+            <option>Draft</option>
+            <option>Fine</option>
+          </select>
+        </label>
+        <p className="field-note">
+          Preview resolution and particle count adapt to the source and quality setting.
+        </p>
+        {tools.result && (
+          <p className="field-note">
+            {tools.result.pixels.width} × {tools.result.pixels.height} px ·{' '}
+            {tools.result.count.toLocaleString()} particles
+          </p>
+        )}
+        <label className="seed-row">
+          Seed
+          <input
+            type="number"
+            min={0}
+            max={4294967295}
+            value={s.seed}
+            onChange={(e) => edit({ seed: Math.min(4294967295, Math.max(0, Math.floor(+e.target.value))) })}
+          />
+        </label>
+      </details>
+      <details className="inspector-group">
+        <summary>Image preparation</summary>
+        <PreparationFields tools={tools} />
+      </details>
+    </div>
+  )
+}
+
+function SliderGroup({ tools, keys }: { tools: Tools; keys: string[] }) {
+  const prefix = useId()
+  return sliders
+    .filter(([key]) => keys.includes(key))
+    .map(([key, label, min, max]) => {
+      const step = key === 'gamma' ? 0.05 : 1
+      const value = tools.settings[key]
+      return (
+        <div key={key} className="range-field inspector-range">
+          <div>
+            <label htmlFor={`${prefix}-${key}`}>{label}</label>
+            <input
+              type="number"
+              aria-label={label + ' value'}
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              onChange={(e) => {
+                if (Number.isFinite(e.target.valueAsNumber))
+                  tools.edit({ [key]: Math.min(max, Math.max(min, e.target.valueAsNumber)) }, key)
+              }}
+            />
+          </div>
+          <input
+            id={`${prefix}-${key}`}
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            style={{ '--progress': ((value - min) * 100) / (max - min) + '%' } as React.CSSProperties}
+            onChange={(e) => tools.edit({ [key]: e.target.valueAsNumber }, key)}
+          />
+        </div>
+      )
+    })
+}
+
+function PreparationFields({ tools }: { tools: Tools }) {
+  const { preparation: prep, editPreparation: edit } = tools
+  return (
+    <>
+      <div className="prep-buttons">
+        <button onClick={() => edit({ rotation: (prep.rotation + 3) % 4 })}>Rotate left</button>
+        <button onClick={() => edit({ rotation: (prep.rotation + 1) % 4 })}>Rotate right</button>
+        <button aria-pressed={prep.flipX} onClick={() => edit({ flipX: !prep.flipX })}>
+          Flip horizontal
+        </button>
+        <button aria-pressed={prep.flipY} onClick={() => edit({ flipY: !prep.flipY })}>
+          Flip vertical
+        </button>
+      </div>
+      <label>
+        Crop aspect ratio
+        <select value={prep.ratio} onChange={(e) => edit({ ratio: Number(e.target.value) })}>
+          <option value={0}>Original</option>
+          <option value={1}>1:1 Square</option>
+          <option value={4 / 5}>4:5 Portrait</option>
+          <option value={16 / 9}>16:9 Landscape</option>
+          <option value={3 / 2}>3:2 Photo</option>
+        </select>
       </label>
       {(
         [
-          ['original', 'Original image colors'],
-          ['transparent', 'Transparent background'],
-          ['invert', 'Inversion'],
+          ['trim', 'Crop amount', 75],
+          ['x', 'Crop horizontal position', 100],
+          ['y', 'Crop vertical position', 100],
         ] as const
-      ).map(([key, label]) => (
-        <label key={key} className="color-row">
-          {label}
-          <input type="checkbox" checked={s[key]} onChange={(e) => edit({ [key]: e.target.checked })} />
+      ).map(([key, label, max]) => (
+        <label key={key} className="prep-range">
+          {label} <output>{prep[key]}%</output>
+          <input
+            aria-label={label}
+            type="range"
+            min={0}
+            max={max}
+            value={prep[key]}
+            onChange={(e) => edit({ [key]: e.target.valueAsNumber }, key)}
+          />
         </label>
       ))}
-      <label className="seed-row">
-        Seed
-        <input
-          type="number"
-          min={0}
-          max={4294967295}
-          value={s.seed}
-          onChange={(e) => edit({ seed: Math.min(4294967295, Math.max(0, Math.floor(+e.target.value))) })}
-        />
-      </label>
-    </div>
+      <div className="prep-buttons">
+        <button
+          aria-pressed={tools.masking}
+          onClick={() => {
+            tools.setMasking(!tools.masking)
+            if (!tools.masking) tools.setDisplay('Original')
+          }}
+        >
+          Erase mask
+        </button>
+        <button disabled={!prep.mask.length} onClick={() => edit({ mask: [] })}>
+          Clear mask
+        </button>
+        <button
+          onClick={() => {
+            tools.setMasking(false)
+            edit(freshPreparation)
+          }}
+        >
+          Reset preparation
+        </button>
+      </div>
+      {tools.masking && (
+        <p className="field-note">Drag across the original image to erase. Undo restores the last stroke.</p>
+      )}
+    </>
   )
 }
 
@@ -297,18 +531,28 @@ export function DisplaySwitch({ tools }: { tools: Tools }) {
   )
 }
 
-export function ImagePreview({ tools, zoom }: { tools: Tools; zoom: number }) {
+export function ImagePreview({
+  tools,
+  zoom,
+  onZoom,
+}: {
+  tools: Tools
+  zoom: number
+  onZoom?: (zoom: number) => void
+}) {
   const { source, result, settings, split, display } = tools
-  if (!source) return null
-  const aspect = source.width / source.height
+  const prepared = result?.prepared ?? source?.pixels
+  const { position, gesture } = useCanvasGestures(zoom, onZoom, tools)
+  if (!source || !prepared) return null
+  const aspect = prepared.width / prepared.height
   return (
-    <div className="image-stage">
+    <div className="image-stage" data-interactive={!!onZoom} data-masking={tools.masking} {...gesture}>
       <div
         className="image-frame"
         style={{
           width: 'min(100cqw, ' + 100 * aspect + 'cqh)',
           aspectRatio: aspect,
-          transform: 'scale(' + zoom + ')',
+          transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,
         }}
       >
         {display !== 'Original' && result && (
@@ -324,7 +568,7 @@ export function ImagePreview({ tools, zoom }: { tools: Tools; zoom: number }) {
             className="pixel-layer checker"
             style={{ clipPath: display === 'Compare' ? 'inset(0 ' + (100 - split) + '% 0 0)' : undefined }}
           >
-            <Pixels image={source.pixels} label="Original image" />
+            <Pixels image={prepared} label="Original image" />
           </div>
         )}
         {display === 'Compare' && (

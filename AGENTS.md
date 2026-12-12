@@ -5,3 +5,7 @@ Keep processing in the browser and support free static hosting. Use freely licen
 Use a separate Git branch for each phase from MASTER-PLAN.md. Preserve unrelated projects. Ask for approval before starting the next phase or publishing code or a deployment.
 
 Run lint, strict TypeScript checks, Vitest, the production build, and Playwright on desktop and mobile before closing a phase. Record browser results, screenshots, and known limitations in PROGRESS.md.
+
+## Corrective milestone 02.5
+
+Keep the mobile canvas and editing sheets inside the safe-area viewport. Keep image transformations, presets and history local. Validate both browser projects and the responsive matrix before merging corrective work. Phase 03 requires separate user approval.

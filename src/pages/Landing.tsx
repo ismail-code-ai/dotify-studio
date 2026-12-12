@@ -1,82 +1,166 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Grid3X3, LockKeyhole, SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
-import { ParticleCanvas } from '../components/ParticleCanvas'
-import { defaultPreset } from '../presets/procedural'
-import { PresetCards } from './Presets'
+import { useEffect, useRef } from 'react'
+import { ArrowUpRight, LockKeyhole } from 'lucide-react'
+import { DisplaySwitch, ImageInput, ImagePreview, useImageTools } from '../editor/ImageTools'
+import { modes, type Settings } from '../engines/image'
+import { continueInStudio } from '../editor/transfer'
+import { HeroFrames } from './HeroFrames'
+import './landing.css'
 
-const comparisonPreset = { ...defaultPreset, count: 9500 }
-const count = new Intl.NumberFormat('en-US').format(defaultPreset.count)
+const studies = [
+  ['portrait', 'Grace Hopper', 'Detailed Portrait', 'portrait.jpg'],
+  ['automotive', 'Night drive', 'Fine Color Dots', 'studies/automotive.svg'],
+  ['astronaut', 'Orbital portrait', 'Cinematic Contrast', 'astronaut.png'],
+  ['architecture', 'Concrete study', 'Edge Illustration', 'studies/architecture.svg'],
+  ['geometry', 'Folded plane', 'Orange Accent', 'studies/geometry.svg'],
+  ['wordmark', 'Dotify type study', 'Soft Halftone', 'studies/wordmark.svg'],
+  ['organic', 'Growth pattern', 'Fine Stippling', 'studies/organic.svg'],
+  ['color', 'Chromatic overlap', 'Color Particles', 'studies/color.svg'],
+] as const
 
 export default function Landing() {
-  const [comparison, setComparison] = useState<'surface' | 'particles'>('particles')
-
+  const tools = useImageTools()
+  const demo = useRef<HTMLDivElement>(null)
+  const start = useRef(tools.open)
+  const optedIn = useRef(false)
+  useEffect(() => {
+    const node = demo.current!
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        if (!optedIn.current) void start.current('astronaut.png')
+      },
+      { rootMargin: '120px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  function open(input: File | string) {
+    optedIn.current = true
+    return tools.open(input)
+  }
   return (
     <main id="main-content">
-      <section className="hero site-width" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <p className="technical-label"><i /> Browser-based particle editor</p>
-          <h1 id="hero-title">Turn anything<br />into particles<span>.</span></h1>
-          <p className="hero-description">Sculpt points of light into something original. Import an image or explore procedural forms in a workspace that runs on your device.</p>
-          <div className="hero-actions">
-            <a href="/studio" className="button primary">Start Creating <ArrowUpRight size={18} /></a>
-            <a href="#work" className="button secondary">Explore the work <ArrowDown size={15} /></a>
-          </div>
-        </div>
-        <figure className="specimen">
-          <div className="specimen-window">
-            <ParticleCanvas preset={defaultPreset} label="Orbital bloom, a white stippled planet crossed by fine orange orbital rings" interactive />
-            <div className="specimen-grid" aria-hidden="true" />
-            <span className="corner top-left" aria-hidden="true"/><span className="corner top-right" aria-hidden="true"/>
-            <span className="corner bottom-left" aria-hidden="true"/><span className="corner bottom-right" aria-hidden="true"/>
-            <div className="specimen-mode"><i /> LIVE CANVAS</div>
-            <span className="specimen-cross" aria-hidden="true">+</span>
-            <span className="specimen-axis" aria-hidden="true">X <span>·</span> Y</span>
-          </div>
-          <figcaption>
-            <span><b>Orbital bloom</b><span className="specimen-caption-note"> / Procedural study</span></span>
-            <span>{count} POINTS</span>
-          </figcaption>
-        </figure>
-      </section>
-
-      <div className="principles-band">
-        <div className="site-width principles">
-          <span><Grid3X3 size={16} /> Procedural forms</span>
-          <span><SlidersHorizontal size={16} /> Live editing</span>
-          <span><LockKeyhole size={16} /> Local by design</span>
-        </div>
-      </div>
-
+      <HeroFrames />
       <section className="site-width landing-section" id="work">
-        <div className="section-heading">
-          <div><h2>The shape of a dot.</h2><p>Switch between a smooth illustration and its procedural particle study.</p></div>
-          <div className="segmented" role="group" aria-label="Comparison view">
-            <button aria-pressed={comparison === 'surface'} onClick={() => setComparison('surface')}>Surface</button>
-            <button aria-pressed={comparison === 'particles'} onClick={() => setComparison('particles')}>Particles</button>
+        <header className="section-heading">
+          <div>
+            <h2>The conversion lab.</h2>
+            <p>Choose a source, change the dots and compare the result.</p>
+          </div>
+          <DisplaySwitch tools={tools} />
+        </header>
+        <div
+          ref={demo}
+          className="demo-workspace"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault()
+            const file = e.dataTransfer.files[0]
+            if (file) void open(file)
+          }}
+        >
+          <div className="demo-canvas">
+            <ImagePreview tools={tools} zoom={1} />
+            {!tools.source && (
+              <div className="demo-empty">
+                {tools.loading ? 'Reading image…' : 'Choose an image to begin'}
+              </div>
+            )}
+          </div>
+          <div className="demo-controls">
+            <ImageInput tools={tools} open={open} showStyles={false} />
+            <label>
+              Particle style
+              <select
+                value={tools.settings.mode}
+                onChange={(e) => tools.edit({ mode: e.target.value as Settings['mode'] })}
+              >
+                {modes.map((mode) => (
+                  <option key={mode}>{mode}</option>
+                ))}
+              </select>
+            </label>
+            <label className="demo-density">
+              Density <output>{tools.settings.density}%</output>
+              <input
+                aria-label="Demo density"
+                type="range"
+                min={1}
+                max={100}
+                value={tools.settings.density}
+                onChange={(e) => tools.edit({ density: +e.target.value }, 'density')}
+              />
+            </label>
+            {tools.error && <p role="alert">{tools.error}</p>}
+            {(tools.loading || tools.progress < 100) && (
+              <p role="status">{tools.loading ? 'Reading image…' : `Processing ${tools.progress}%`}</p>
+            )}
+            <button
+              className="button primary"
+              disabled={!tools.source}
+              onClick={() => {
+                if (tools.source) continueInStudio(tools.source, tools.settings)
+              }}
+            >
+              Continue in Studio <ArrowUpRight size={16} />
+            </button>
           </div>
         </div>
-        <div className="comparison-image">
-          <ParticleCanvas preset={comparisonPreset} solid={comparison === 'surface'}
-            label={comparison === 'surface' ? 'Smooth orbital illustration' : 'Orbital particle study'} />
+      </section>
+      <section className="site-width landing-section" id="gallery">
+        <header className="section-heading">
+          <div>
+            <h2>Particle studies.</h2>
+            <p>Eight sources, each treated in the same conversion engine.</p>
+          </div>
+        </header>
+        <div className="studies">
+          {studies.map(([id, title, look, source]) => (
+            <a
+              className="study"
+              key={id}
+              href="#work"
+              onClick={() => {
+                void open(source).then((success) => {
+                  if (success) tools.apply(look)
+                })
+              }}
+            >
+              <img src={`/studies/${id}.webp`} loading="lazy" alt="" />
+              <span>
+                <b>{title}</b>
+                <small>{look}</small>
+                <ArrowUpRight size={15} />
+              </span>
+            </a>
+          ))}
         </div>
       </section>
-
-      <section className="site-width landing-section gallery-section">
-        <div className="section-heading">
-          <div><h2>Start with a study.</h2><p>Open a preset and shape it in the Studio.</p></div>
-          <a href="/presets" className="button secondary">Browse presets <ArrowRight size={16} /></a>
+      <section className="site-width landing-section workflow">
+        <h2>From image to artwork.</h2>
+        <ol>
+          <li>
+            <b>Import</b>
+            <p>Drop a PNG, JPEG, WebP or simple SVG into the Studio.</p>
+          </li>
+          <li>
+            <b>Customize</b>
+            <p>Choose a style, shape the dots, then compare with the source.</p>
+          </li>
+          <li>
+            <b>Create</b>
+            <p>Refine your particle study in the canvas and inspect it fullscreen.</p>
+          </li>
+        </ol>
+        <div className="private-note" id="privacy">
+          <LockKeyhole size={19} />
+          <div>
+            <h3>Processed on your device</h3>
+            <p>Your images stay in the browser. No uploads, accounts or tracking.</p>
+          </div>
+          <a href="/docs">Read the guide ↗</a>
         </div>
-        <PresetCards />
-      </section>
-
-      <section className="site-width landing-section details-section" id="privacy">
-        <article><Braces size={22} /><h2>Sources and formats</h2>
-          <p>Import PNG, JPEG, WebP or a simple SVG. Choose from seven image modes or start with a built-in procedural study.</p>
-          <a href="/docs">Read the guide <ArrowRight size={15} /></a>
-        </article>
-        <article><LockKeyhole size={22} /><h2>Local by design</h2>
-          <p>Your browser generates and renders every point. DOTIFY STUDIO uses no accounts, analytics, or file uploads.</p>
-        </article>
       </section>
     </main>
   )

@@ -45,7 +45,7 @@ async function assertNoOverflow(page: import('@playwright/test').Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 }
 
-test('landing renders procedural artwork, switches comparison, and opens the studio', async ({ page }) => {
+test('landing renders the portrait sequence, compares image pixels, and opens the studio', async ({ page }) => {
   const errors: string[] = []
   const external: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -54,16 +54,14 @@ test('landing renders procedural artwork, switches comparison, and opens the stu
   })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Turn anything.*into particles/ })).toBeVisible()
-  const hero = page.getByRole('img', { name: /white stippled planet/ })
-  await expect.poll(async () => (await canvasSignature(hero)).variation).toBeGreaterThan(100)
+  await expect(page.getByText('Original photograph', {exact:true})).toBeVisible()
   await assertNoOverflow(page)
-  await page.getByRole('button', { name: 'Surface' }).click()
-  const solid = page.getByRole('img', { name: 'Smooth orbital illustration' })
-  await expect.poll(async () => (await canvasSignature(solid)).variation).toBeGreaterThan(150)
-  const before = await canvasSignature(solid)
-  await page.getByRole('button', { name: 'Particles', exact: true }).click()
-  await expect.poll(async () => (await canvasSignature(page.getByRole('img', { name: 'Orbital particle study' }))).hash).not.toBe(before.hash)
-  await page.getByRole('link', { name: 'Start Creating' }).click()
+  await page.getByRole('link', { name: /Try the demo/ }).click()
+  const converted = page.getByRole('img', {name:'Converted image'})
+  await expect.poll(async () => (await canvasSignature(converted)).variation).toBeGreaterThan(100)
+  await page.getByRole('button', {name:'Compare',exact:true}).click()
+  await expect(page.getByRole('img', {name:'Original image'})).toBeVisible()
+  await page.getByRole('link', { name: /Start Creating/ }).click()
   await expect(page.getByRole('heading', { name: 'Workspace' })).toBeAttached()
   const artwork = page.getByRole('img', { name: 'Orbital bloom particle preview' })
   await expect(artwork).toBeVisible()
@@ -82,7 +80,7 @@ test('preset navigation and live edits change rendered pixels and reset cleanly'
   const image = page.getByRole('img', { name: 'Double helix particle preview' })
   await expect.poll(async () => (await canvasSignature(image)).variation).toBeGreaterThan(100)
   const original = await canvasSignature(image)
-  if (isMobile) await page.getByRole('button', { name: 'Properties' }).click()
+  if (isMobile) await page.getByRole('button', { name: 'Adjustments' }).click()
   const particles = page.getByRole('slider', { name: 'Particle count' })
   await particles.fill('10000')
   await expect(page.getByText('10,000 points')).toBeVisible()
@@ -122,19 +120,15 @@ test('theme survives navigation and reload', async ({ page, isMobile }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('reduced motion keeps the desktop artwork steady and tests 320px reflow', async ({ page, isMobile }) => {
+test('reduced motion keeps the desktop artwork steady and tests 320px reflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.setViewportSize({ width: 320, height: 760 })
-  const image = page.getByRole('img', { name: /white stippled planet/ })
   await assertNoOverflow(page)
-  await expect.poll(async () => (await canvasSignature(image)).variation).toBeGreaterThan(100)
-  if (!isMobile) {
-    const before = await canvasSignature(image)
-    await image.hover({ position: { x: 30, y: 30 } })
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    expect(await canvasSignature(image)).toEqual(before)
-  }
+  const hero = page.getByRole('region', {name:'Scroll-driven particle study'})
+  await expect(hero).toHaveAttribute('data-stage','1')
+  await page.evaluate(()=>window.scrollTo(0,460))
+  await expect(hero).toHaveAttribute('data-stage','1')
   await page.goto('/studio')
   await expect(page.getByRole('img', { name: 'Orbital bloom particle preview' })).toBeVisible()
   await assertNoOverflow(page)
@@ -150,7 +144,8 @@ test('capture landing and editor for visual review', async ({ page }, testInfo) 
     ['/studio', 'Orbital bloom particle preview', 'studio'],
   ] as const) {
     await page.goto(route)
-    await expect.poll(async () => (await canvasSignature(page.getByRole('img', { name: label }))).variation).toBeGreaterThan(100)
+    if (route === '/') await expect(page.locator('.hero-artwork img').first()).toBeVisible()
+    else await expect.poll(async () => (await canvasSignature(page.getByRole('img', { name: label }))).variation).toBeGreaterThan(100)
     await page.screenshot({ path: join(directory, testInfo.project.name + '-' + name + '.png'), fullPage: name === 'landing', scale: 'css' })
   }
 })

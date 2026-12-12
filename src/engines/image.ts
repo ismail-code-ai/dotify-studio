@@ -27,6 +27,8 @@ export type Settings = {
   original: boolean
   transparent: boolean
   invert: boolean
+  sizing?: 'Uniform' | 'Luminance' | 'Detail-aware'
+  quality?: 'Auto' | 'Draft' | 'Fine'
 }
 export const defaults: Settings = {
   mode: modes[0],
@@ -55,6 +57,12 @@ export const looks: Record<string, Partial<Settings>> = {
   'High Contrast': { contrast: 90, threshold: 24 },
   'Fine Stippling': { mode: modes[3], spacing: 3, randomness: 78, size: 79 },
   'Pixel Grid': { mode: modes[4], spacing: 9, shape: 'Square', size: 84, original: true },
+  'Soft Halftone': { contrast: -15, gamma: 1.2, spacing: 6 },
+  'Detailed Portrait': { spacing: 3, sizing: 'Detail-aware', gamma: 1.1 },
+  'Cinematic Contrast': { contrast: 45, foreground: '#ffd2a0', background: '#191213' },
+  'Fine Color Dots': { mode: modes[6], spacing: 3, size: 95, sizing: 'Detail-aware' },
+  'Minimal Silhouette': { mode: modes[4], threshold: 52, spacing: 8 },
+  'Edge Illustration': { mode: modes[5], gamma: 1.2, spacing: 4, foreground: '#ffae83' },
   'Color Particles': { mode: modes[6], size: 93, spacing: 6 },
 }
 
@@ -69,7 +77,8 @@ export function convert(
     void percent
   },
 ) {
-  const limit = compact ? 1200 : 1800
+  const limit =
+    s.quality === 'Draft' ? 720 : s.quality === 'Fine' ? (compact ? 1440 : 2160) : compact ? 1200 : 1800
   const scale = Math.min(limit / Math.max(input.width, input.height), 8)
   const width = Math.max(1, Math.round(input.width * scale))
   const height = Math.max(1, Math.round(input.height * scale))
@@ -84,6 +93,8 @@ export function convert(
   const colors = new Uint8ClampedArray(tones.length * 4)
   const data = new Uint8ClampedArray(width * height * 4)
   const random = seededRandom(s.seed)
+  const rgbMode = s.mode === 'RGB Particles'
+  const curve = 2 ** (s.contrast / 155)
   // Average the source footprint with premultiplied alpha to avoid dark fringes.
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -106,9 +117,19 @@ export function convert(
           b += input.data[p + 2]! * alpha
         }
       if (!a) continue
-      colors.set([r / a, g / a, b / a, a / ((right - left) * (bottom - top))], i * 4)
+      colors[i * 4] = r / a
+      colors[i * 4 + 1] = g / a
+      colors[i * 4 + 2] = b / a
+      colors[i * 4 + 3] = a / ((right - left) * (bottom - top))
       const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / (a * 255)
-      const adjusted = clamp((luma - 0.5) * (1 + s.contrast / 50) + 0.5 + s.brightness / 100) ** (1 / s.gamma)
+      let contrasted = clamp((luma - 0.5) * (1 + s.contrast / 50) + 0.5 + s.brightness / 100)
+      if (rgbMode) {
+        // A smooth contrast curve retains gradation in shadows and highlights.
+        const shifted = clamp(luma + s.brightness / 100)
+        const lifted = shifted ** curve
+        contrasted = lifted / (lifted + (1 - shifted) ** curve)
+      }
+      const adjusted = contrasted ** (1 / s.gamma)
       tones[i] = s.invert ? 1 - adjusted : adjusted
     }
   }
@@ -150,10 +171,12 @@ export function convert(
       const alpha = ((colors[i * 4 + 3]! / 255) * s.opacity) / 100
       if (!alpha) continue
       let tone = tones[i]!
-      if (s.mode === 'Edge Particles') {
+      let detail = 0
+      if (s.mode === 'Edge Particles' || s.sizing === 'Detail-aware') {
         const gx = edge(x + 1 < cols ? i + 1 : i) - edge(x ? i - 1 : i)
         const gy = edge(y + 1 < rows ? i + cols : i) - edge(y ? i - cols : i)
-        tone = clamp(Math.hypot(gx, gy) * 2)
+        detail = clamp(Math.hypot(gx, gy) * 2)
+        if (s.mode === 'Edge Particles') tone = detail
       }
       if (s.threshold > 0 && tone < s.threshold / 100) tone = 0
       let strength = Math.sqrt(clamp(tone))
@@ -173,20 +196,37 @@ export function convert(
       const cy = ((y + 0.5) * height) / rows + (random() - 0.5) * pitch * jitter
       const radius = (pitch * s.size) / 200
       const color = s.original ? (colors[i * 4]! << 16) | (colors[i * 4 + 1]! << 8) | colors[i * 4 + 2]! : ink
-      if (s.mode === 'RGB Particles') {
-        for (let c = 0; c < 3; c++) {
-          const value = colors[i * 4 + c]! / 255
-          const intensity = s.invert ? 1 - value : value
-          mark(
-            cx + (c - 1) * pitch * 0.32,
-            cy,
-            radius * 0.45,
-            s.original ? color : 255 << (16 - c * 8),
-            alpha * strength * intensity,
+      if (rgbMode) {
+        // Tone-map luma once and retain chroma by scaling the sampled RGB together.
+        const index = i * 4
+        const r = s.invert ? 255 - colors[index]! : colors[index]!
+        const g = s.invert ? 255 - colors[index + 1]! : colors[index + 1]!
+        const b = s.invert ? 255 - colors[index + 2]! : colors[index + 2]!
+        const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+        const target = Math.pow(clamp(tone), 0.65)
+        const factor = target / Math.max(luma, 0.04)
+        const channel = (value: number) =>
+          Math.round(
+            255 * clamp(luma < 0.04 ? target + (value / 255 - luma) * factor : (value / 255) * factor),
           )
-        }
-      } else if (s.mode === 'Pixel Dots') mark(cx, cy, radius, color, alpha * tone)
-      else mark(cx, cy, radius * strength, color, alpha)
+        const rgb = s.original ? color : (channel(r) << 16) | (channel(g) << 8) | channel(b)
+        const variation =
+          s.sizing === 'Uniform'
+            ? 1
+            : s.sizing === 'Detail-aware'
+              ? 0.82 + 0.18 * strength - 0.34 * detail
+              : 0.67 + 0.33 * strength
+        mark(cx, cy, radius * variation, rgb, alpha)
+      } else {
+        const toneSize =
+          s.sizing === 'Uniform'
+            ? 1
+            : s.sizing === 'Detail-aware'
+              ? Math.max(0.22, strength * (1 - 0.42 * detail))
+              : strength
+        if (s.mode === 'Pixel Dots') mark(cx, cy, radius * (s.sizing ? toneSize : 1), color, alpha * tone)
+        else mark(cx, cy, radius * toneSize, color, alpha)
+      }
     }
   }
   return { width, height, data, count }

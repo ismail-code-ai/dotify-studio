@@ -68,3 +68,33 @@ Studio also loads 2.94 kB CSS (1.12 kB gzip). The local sample assets load in St
 ## Limits
 
 The input cap is 20 MiB, 12,000 pixels per side and 32 megapixels. Plain SVG is limited to 1 MiB and 5,000 elements. Styles, scripts, references, embedded images, text and gradients are excluded. The editor processes a single raster frame. Source and converted views use bounded preview buffers as described in ARCHITECTURE.md. Image settings are session-only. Physical iPhone Safari testing and user visual acceptance remain pending. Phase 03 and exports are outside this release.
+
+# Phase 02.5 corrective milestone
+
+Baseline `f31f9f5` matched the latest production deployment and remote main. The phase branches had no Phase 03 branch. The screenshots showed the same procedural subject repeated through the landing, an inspector that grew the page around the canvas, undersized controls, and RGB marks darkened by small radii and multiplicative luminance/channel opacity.
+
+- Landing now has a reversible six-stage portrait, an interactive conversion lab with in-memory Studio handoff, eight particle studies, and the Import, Customize, Create workflow.
+- The mobile workspace fits inside the viewport with safe-area navigation and three sheet positions. The desktop inspector is resizable. Both share the aspect-correct canvas, comparison, fullscreen and grouped adjustments. Image zoom supports pinch, pan and double-tap fit.
+- Image editing adds visual preset previews, 14 presets, deterministic Auto Enhance with comparison, three sizing behaviors, non-destructive preparation and bounded history with keyboard shortcuts.
+- RGB uses one source-colored mark per cell with a smooth contrast curve. Draft, Auto and Fine set preview resolution limits. The existing seven modes, file validation and SVG constraints remain covered by tests.
+
+## RGB measurements
+
+On the 512 × 512 NASA fixture, Classic Halftone is available alongside the revised RGB mode. The dedicated matched RGB benchmark uses the screenshot's contrast 106, gamma 2.15, size 93 and spacing 6. It tests seven warm samples per build and reports the median conversion function time. Mean luma is calculated from composited output pixels on the same dark background, on a 0–255 scale.
+
+| Browser | Baseline median | Updated median | Baseline mean luma | Updated mean luma |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium desktop | 42.1 ms | 77.2 ms | 21.5 | 107.4 |
+| iPhone 13 settings in Linux WebKit | 39 ms | 60 ms | 21.9 | 108.5 |
+
+The timing isolates conversion and excludes file decode, worker startup and display. The image visible in the physical iPhone screenshots was unavailable as a source file. The matched fixture reproduced the visibility issue using the same controls. The resulting images are in [Chromium RGB comparison](docs/qa/phase-02-5/rgb-chromium.png) and [WebKit RGB comparison](docs/qa/phase-02-5/rgb-webkit-emulated.png).
+
+## Limits
+
+Image history is bounded to the active source and stays in memory. The crop uses aspect and position controls. The erase brush applies at the end of a stroke and has a bounded list of mask points. Full coverage on actual iPhone hardware, Safari browser chrome and assistive technology remains pending.
+
+## Release verification
+
+ESLint, strict TypeScript, 13 unit tests and the Vite production build passed. Playwright passed 23 browser tests across Chromium and iPhone 13 WebKit emulation. The Chromium CDP multi-touch test is intentionally skipped in WebKit because that runner lacks the input protocol required by the test. The matrix checks horizontal bounds, canvas aspect and navigation reachability in both orientations from 320 to 1920 CSS pixels. See the [before-and-after capture index](docs/qa/phase-02-5/README.md).
+
+The matching one-worker browser suite recorded end-to-end PNG import at 194 → 305 ms in desktop Chromium and 468 → 338 ms in emulated WebKit. These are individual observations including decode, worker startup and rendering. Gzipped production entry JavaScript increased from 66.48 to 74.83 kB. The lazy Studio chunk decreased from 7.34 to 4.52 kB as shared controls moved into the entry. On-demand image processing and the static preview assets use no additional project dependencies.

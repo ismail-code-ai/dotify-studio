@@ -47,3 +47,13 @@ Browser tests use the production build. The iPhone-sized browser project emulate
 Open Studio → Sources. Choose a sample, drop a file or select Import image. Pick an image preset in Sources or adjust processing in Properties. Select Compare and move the divider with a pointer or the arrow keys. Reset restores the image defaults. Remove image returns to procedural editing.
 
 The astronaut sample is NASA’s public-domain photograph of Eileen Collins, distributed by [scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut). The Summit SVG is original artwork. Both ship locally. To capture the image workflow after building, run `IMAGE_SHOTS=docs/qa/image npm run test:e2e -- images.spec.ts`.
+
+## Phase 02.5 workspace
+
+On the landing page, use the conversion lab to import or try a bundled source. Continue in Studio carries that image and its settings in memory for the current tab. Scroll the portrait study to see the render modes and dispersion. Reduced-motion preferences show a static halftone.
+
+On mobile, Sources manages imports, Styles shows rendered preset thumbnails, and Adjustments groups controls into Particle appearance, Tone, Color, Advanced and Image preparation. Swipe the sheet handle or use its accessible expand button. Pinch and pan the image canvas or double-tap to fit. The toolbar also has explicit zoom, fit and fullscreen controls.
+
+Undo and Redo cover edits to the active source. Use Ctrl or Command + Z, Shift + Ctrl or Command + Z, or Ctrl + Y. Ctrl and Command shortcuts preserve native text editing inside numeric inputs. Auto Enhance can switch between previous and adjusted settings. Image preparation can crop, rotate, flip and erase parts of the image without changing the source file.
+
+The Grace Hopper photograph is a public-domain U.S. Navy image bundled from [Matplotlib's sample data](https://github.com/matplotlib/matplotlib/blob/v3.10.0/lib/matplotlib/mpl-data/sample_data/grace_hopper.jpg). The six illustrated subjects are original artwork. To regenerate the static studies and presets, run `node scripts/generate-studies.mjs` with Playwright Chromium installed. For the RGB visual comparison and timing script, run `node scripts/compare-conversion.mjs` with Chromium and WebKit installed.
