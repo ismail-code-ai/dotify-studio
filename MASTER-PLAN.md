@@ -3,7 +3,7 @@
 | Phase | Branch | Scope |
 | --- | --- | --- |
 | 01 | feat/phase-01-foundation | Design system, landing page, editor shell, responsive themes, procedural Canvas preview, and verification |
-| 02 | feat/phase-02-image-engine | Safe local decoding, luminance sampling, ten image modes, live controls, and source comparison |
+| 02 | feat/phase-02-image-engine | Safe local decoding, luminance sampling, seven image modes, live controls, and source comparison |
 | 03 | feat/phase-03-typography-shapes | Text rasterization, full shape library, history, and project settings |
 | 04 | feat/phase-04-3d-engine | Validated local model import, surface sampling, Three.js point clouds, and camera tools |
 | 05 | feat/phase-05-motion-system | Motion presets, playhead controls, and deterministic reversible scroll effects |

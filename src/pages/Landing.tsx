@@ -16,7 +16,7 @@ export default function Landing() {
         <div className="hero-copy">
           <p className="technical-label"><i /> Browser-based particle editor</p>
           <h1 id="hero-title">Turn anything<br />into particles<span>.</span></h1>
-          <p className="hero-description">Sculpt points of light into something original. Explore procedural forms and adjust every dot in a workspace that runs on your device.</p>
+          <p className="hero-description">Sculpt points of light into something original. Import an image or explore procedural forms in a workspace that runs on your device.</p>
           <div className="hero-actions">
             <a href="/studio" className="button primary">Start Creating <ArrowUpRight size={18} /></a>
             <a href="#work" className="button secondary">Explore the work <ArrowDown size={15} /></a>
@@ -71,7 +71,7 @@ export default function Landing() {
 
       <section className="site-width landing-section details-section" id="privacy">
         <article><Braces size={22} /><h2>Sources and formats</h2>
-          <p>Start with three built-in procedural forms. Image formats such as PNG, JPEG, WebP, and SVG are planned for the next phase. Text and 3D import follow in later phases.</p>
+          <p>Import PNG, JPEG, WebP or a simple SVG. Choose from seven image modes or start with a built-in procedural study.</p>
           <a href="/docs">Read the guide <ArrowRight size={15} /></a>
         </article>
         <article><LockKeyhole size={22} /><h2>Local by design</h2>

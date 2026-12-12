@@ -1,0 +1,202 @@
+.image-input {
+  padding: 12px 11px 0;
+  font-size: 12px;
+}
+.image-input .panel-label {
+  padding-inline: 6px;
+}
+.image-input button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+.image-input button:hover,
+.image-input .drop:hover {
+  border-color: var(--accent);
+}
+.image-input .drop {
+  width: 100%;
+  padding: 13px 3px;
+  border: 1px dashed var(--strong-border);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.drop svg,
+.file-info button {
+  color: var(--accent-text);
+}
+.drop small,
+.file-info {
+  color: var(--muted);
+  font: 10px/1.5 var(--mono);
+}
+.file-info {
+  margin: 10px 5px;
+  overflow-wrap: anywhere;
+}
+.file-info button {
+  display: block;
+  padding: 5px 0;
+  font:
+    12px Inter,
+    sans-serif;
+}
+.samples {
+  display: flex;
+  gap: 6px;
+}
+.samples button {
+  flex: 1;
+  padding: 3px;
+  font-size: 11px;
+}
+.samples img {
+  width: 100%;
+  height: 58px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 5px;
+  background: #222;
+}
+.image-input .source-button {
+  width: 100%;
+  font-size: 12px;
+  min-height: 34px;
+}
+.image-settings {
+  font-size: 12px;
+  gap: 8px;
+}
+.image-settings select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid var(--strong-border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  border-radius: 3px;
+  padding: 9px 5px;
+}
+.image-settings input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+}
+.image-settings input:disabled {
+  opacity: 0.4;
+}
+.image-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: var(--bg);
+}
+.image-frame {
+  position: relative;
+  grid-area: 1/1;
+}
+.image-frame,
+.checker {
+  background: repeating-conic-gradient(#393939 0 25%, #292929 0 50%) 0/18px 18px;
+}
+.pixel-layer,
+.image-frame input {
+  position: absolute;
+  inset: 0;
+}
+.image-frame input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.split:after {
+  content: '↔';
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  background: var(--accent);
+  color: black;
+  padding: 4px 8px;
+  border-radius: 50%;
+}
+.image-frame:focus-within .split {
+  outline: 2px solid white;
+}
+.image-message {
+  position: fixed;
+  top: 65px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 10px 16px;
+  font-size: 13px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  width: max-content;
+  max-width: 90vw;
+}
+.image-message button {
+  background: transparent;
+  border: 0;
+  color: var(--accent-text);
+}
+.viewport-top .segmented button {
+  min-height: 28px;
+}
+@media (min-width: 821px) {
+  .workspace {
+    height: calc(100dvh - 62px);
+    min-height: 480px;
+  }
+  .tool-panel {
+    overflow: auto;
+  }
+  .viewport-top:has(.segmented) {
+    justify-content: center;
+  }
+}
+@media (max-width: 820px) {
+  .viewport-top:has(.segmented) {
+    justify-content: center;
+  }
+  .image-input .source-button {
+    min-height: 44px;
+  }
+  .image-settings {
+    gap: 16px;
+  }
+  .image-settings select {
+    font-size: 16px;
+  }
+  .workspace[data-panel='properties']:has(.image-settings) .editor-viewport {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+    grid-template-rows: 40px 31svh 46px;
+  }
+  .workspace[data-panel='properties']:has(.image-settings) {
+    padding-bottom: 60px;
+  }
+}
+.pixel-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

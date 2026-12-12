@@ -39,3 +39,9 @@ DOTIFY_SCREENSHOTS=docs/qa npm run test:e2e
 ```
 
 Browser tests use the production build. The iPhone-sized browser project emulates an iPhone 13 using WebKit.
+
+## Phase 02 image workflow
+
+Open Studio → Sources. Choose a sample, drop a file or select Import image. Pick an image preset in Sources or adjust processing in Properties. Select Compare and move the divider with a pointer or the arrow keys. Reset restores the image defaults. Remove image returns to procedural editing.
+
+The astronaut sample is NASA’s public-domain photograph of Eileen Collins, distributed by [scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut). The Summit SVG is original artwork. Both ship locally. To capture the image workflow after building, run `IMAGE_SHOTS=docs/qa/image npm run test:e2e -- images.spec.ts`.
