@@ -118,7 +118,9 @@ Choose **Export** in Studio, 3D or Motion. Pick a format and quality, review the
 
 [Compatibility, benchmarks, validation and downloadable examples](docs/qa/phase-06/README.md) · [Portable scene specification](ARCHITECTURE.md#portable-scene-v1)
 
-## Phase 07 preview
+## Phase 07.1 · Approved release
+
+The owner approved the cinematic homepage and visual redesign on 2026-12-12 at [cbcd667](https://github.com/ismail-code-ai/dotify-studio/commit/cbcd6679cac8cbf9fdd8818648aff1b72f561740) in [PR #6](https://github.com/ismail-code-ai/dotify-studio/pull/6). Visit the [homepage](https://dotify-studio.vercel.app/) or [Studio](https://dotify-studio.vercel.app/studio). See [release checks and remaining verification](docs/qa/phase-07-1/README.md#release-verification).
 
 Scroll the homepage in either direction to move from the folded sculpture through a photographic surface, DOTIFY lettering, a knot and a wave. Stop to hold the frame. Use **Try the demo** to skip to the conversion lab. With reduced motion the opening illustration stays still. The conversion lab lets you compare a source and result before handing the work to Studio. The live sculpture browser has 24 forms and 12 procedural backgrounds. Its Studio link opens the base form as editable point geometry. The lighting, noise and other presentation controls in the browser are preview settings.
 
